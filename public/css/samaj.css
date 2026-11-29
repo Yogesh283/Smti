@@ -1384,8 +1384,8 @@ body:not(.app-body):not(.admin-body) .website-home .hero-body {
     object-fit: cover;
 }
 .service-media .service-photo {
-    opacity: 0.42;
-    mix-blend-mode: luminosity;
+    opacity: 1;
+    mix-blend-mode: normal;
 }
 .service-body { padding: 16px 16px 18px; display: grid; gap: 6px; }
 .service-lead { margin: 0; color: var(--saffron-deep); font-weight: 700; font-size: 0.86rem; }

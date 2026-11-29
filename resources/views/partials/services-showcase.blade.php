@@ -22,7 +22,6 @@
         @foreach ($services as $service)
             <a class="service-card" href="{{ url('/#'.$service['id']) }}" id="service-{{ $service['id'] }}">
                 <div class="service-media">
-                    <img src="{{ asset('images/services/'.$service['img'].'.svg') }}" alt="" loading="lazy">
                     <img class="service-photo" src="{{ asset('images/services/'.$service['img'].'.jpg') }}" alt="" loading="lazy">
                 </div>
                 <div class="service-body">
