@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140" role="img" aria-label="Shri Ram">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe08a"/>
+      <stop offset="100%" stop-color="#c8880b"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="60" cy="128" rx="38" ry="8" fill="#5a3200" opacity=".25"/>
+  <circle cx="60" cy="42" r="22" fill="url(#g)"/>
+  <path d="M38 70c8-18 36-18 44 0l8 54H30z" fill="url(#g)"/>
+  <path d="M78 78l28-18" stroke="#8b1e1e" stroke-width="4" stroke-linecap="round"/>
+  <path d="M102 62l8 14" stroke="#8b1e1e" stroke-width="3"/>
+  <circle cx="52" cy="40" r="2" fill="#5a3200"/>
+  <circle cx="68" cy="40" r="2" fill="#5a3200"/>
+  <path d="M52 50c4 4 12 4 16 0" stroke="#5a3200" stroke-width="2" fill="none"/>
+</svg>
