@@ -1348,6 +1348,30 @@ th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--lin
     min-height: 160px;
 }
 .home-shot.wide img { min-height: 240px; max-height: 420px; }
+/* Full-width event banner: never crop left/right on mobile */
+.home-shot.home-banner {
+    min-height: 0;
+    background: #fff8e7;
+}
+.home-shot.home-banner img {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    object-fit: contain;
+    object-position: center;
+}
+@media (max-width: 760px) {
+    .home-shot.home-banner {
+        border-radius: 12px;
+    }
+    .home-shot.home-banner img {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        object-fit: contain;
+    }
+}
 .home-video-wrap {
     background: #0c1424;
     border-radius: 18px;

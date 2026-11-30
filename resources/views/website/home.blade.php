@@ -30,7 +30,7 @@
             </div>
         </div>
         <div class="home-gallery">
-            <figure class="home-shot wide">
+            <figure class="home-shot wide home-banner">
                 <img src="{{ asset('images/bhumi-pujan-banner.jpg') }}" alt="श्री राम मंदिर निर्माण भूमिपूजन — लंगापुरा आष्टा" loading="lazy">
             </figure>
             @forelse (($gallery ?? []) as $media)
