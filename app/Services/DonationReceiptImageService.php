@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Storage;
 
 class DonationReceiptImageService
 {
-    /** Template is 670×1024 — coords tuned for id-receipt-format.jpg */
-    private const TEMPLATE = 'images/id-receipt-format.jpg';
+    /** New mandir receipt art — 981×1024 */
+    private const TEMPLATE = 'images/donation-receipt-format.jpg';
 
     public function generate(Payment $payment): string
     {
@@ -16,50 +16,56 @@ class DonationReceiptImageService
 
         $templatePath = public_path(self::TEMPLATE);
         if (! is_file($templatePath)) {
-            throw new \RuntimeException('Receipt template missing.');
+            throw new \RuntimeException('Receipt template missing: '.self::TEMPLATE);
         }
 
-        $im = imagecreatefromjpeg($templatePath);
+        $im = @imagecreatefromjpeg($templatePath);
         if (! $im) {
             throw new \RuntimeException('Cannot load receipt template.');
         }
 
         $font = $this->fontPath(false);
         $fontBold = $this->fontPath(true);
-        $ink = imagecolorallocate($im, 45, 20, 10);
-        $inkSoft = imagecolorallocate($im, 70, 35, 15);
+        $ink = imagecolorallocate($im, 40, 18, 12);
+        $inkSoft = imagecolorallocate($im, 70, 35, 18);
 
-        $user = $payment->user;
-        $name = trim((string) ($user?->name ?: 'दाता'));
-        $mobile = trim((string) ($user?->mobile ?: ''));
-        $address = trim((string) ($payment->donor_address ?: ($user?->memberProfile?->address ?? '')));
-        $purpose = $this->purposeLabel($payment->project);
+        $name = trim((string) ($payment->donor_name ?: $payment->user?->name ?: 'दाता'));
+        $mobile = trim((string) ($payment->donor_mobile ?: $payment->user?->mobile ?: ''));
+        $address = trim((string) ($payment->donor_address ?: ($payment->user?->memberProfile?->address ?? '')));
+        $purpose = $this->purposeLabel((string) $payment->project);
         $words = filled($payment->amount_in_words)
             ? $payment->amount_in_words
             : AmountInWords::hindi((int) $payment->amount);
         $receiptNo = (string) $payment->receipt_no;
-        $amount = (string) $payment->amount;
-        $date = optional($payment->paid_at)->timezone('Asia/Kolkata')?->format('d/m/Y') ?: now('Asia/Kolkata')->format('d/m/Y');
+        $amount = (string) ((int) $payment->amount);
+        $date = optional($payment->donated_on ?: $payment->paid_at)->timezone('Asia/Kolkata')?->format('d/m/Y')
+            ?: now('Asia/Kolkata')->format('d/m/Y');
 
-        $nameLine = $name;
-        $purposeLine = $purpose;
         $wordsLine = $words.(str_contains($words, 'रुपये') ? ' मात्र' : ' रुपये मात्र');
-        $extraLine = trim(($mobile !== '' ? 'मो.: '.$mobile : '').($address !== '' ? '  '.$address : '').'  दिनांक: '.$date);
+        $thanksExtra = trim(($mobile !== '' ? 'मो.: '.$mobile : '').($address !== '' ? ' · '.$address : ''));
 
-        // —— TOP parchment (counterfoil) ——
-        $this->fitText($im, $font, 11, 200, 178, 420, $nameLine, $ink);
-        $this->fitText($im, $font, 10, 170, 208, 450, $purposeLine, $inkSoft);
-        $this->fitText($im, $font, 10, 275, 238, 350, $wordsLine, $ink);
-        $this->fitText($im, $fontBold, 11, 100, 308, 140, $receiptNo, $ink);
-        $this->fitText($im, $fontBold, 14, 450, 308, 130, $amount, $ink);
+        // Cream form fields on donation-receipt-format.jpg (981×1024)
+        // दिनांक (top-right of cream box)
+        $this->fitText($im, $fontBold, 15, 700, 538, 200, $date, $ink);
 
-        // —— BOTTOM parchment (main receipt) ——
-        $this->fitText($im, $fontBold, 13, 100, 745, 110, $receiptNo, $ink);
-        $this->fitText($im, $fontBold, 18, 455, 748, 145, $amount, $ink);
-        $this->fitText($im, $font, 13, 200, 802, 420, $nameLine, $ink);
-        $this->fitText($im, $font, 12, 165, 832, 455, $purposeLine, $inkSoft);
-        $this->fitText($im, $font, 12, 275, 862, 350, $wordsLine, $ink);
-        $this->fitText($im, $font, 11, 165, 892, 455, $extraLine, $inkSoft);
+        // मान्यवर श्री : ________
+        $this->fitText($im, $font, 16, 265, 582, 620, $name, $ink);
+
+        // ________ द्वारा मंदिर निर्माण हेतु  (blank before "द्वारा" = दाता / स्वयं)
+        $this->fitText($im, $font, 14, 118, 628, 300, $name, $inkSoft);
+
+        // सहयोग राशि शब्दों में : ________
+        $this->fitText($im, $font, 13, 395, 672, 490, $wordsLine, $ink);
+
+        // ________ सधन्यवाद प्राप्त हुई ।  (मोबाइल / पता / प्रोजेक्ट)
+        $thanksLine = trim(($purpose !== '' ? $purpose.' · ' : '').$thanksExtra);
+        $this->fitText($im, $font, 12, 118, 716, 700, $thanksLine !== '' ? $thanksLine : 'सहयोग', $inkSoft);
+
+        // क्र. box (bottom-left white field)
+        $this->fitText($im, $fontBold, 18, 145, 775, 160, $receiptNo, $ink);
+
+        // रू. box (bottom-right white field)
+        $this->fitText($im, $fontBold, 20, 730, 775, 170, $amount, $ink);
 
         $dir = 'receipts/'.$payment->id;
         Storage::disk('local')->makeDirectory($dir);
@@ -92,28 +98,24 @@ class DonationReceiptImageService
 
     public function ensure(Payment $payment): string
     {
-        if (filled($payment->receipt_image_path) && Storage::disk('local')->exists($payment->receipt_image_path)) {
-            return $payment->receipt_image_path;
-        }
-
+        // Always redraw from current temple receipt template
         return $this->generate($payment);
     }
 
     private function purposeLabel(string $project): string
     {
         return match ($project) {
-            'yuva' => 'युवा सम्मेलन',
-            'dharamshala' => 'धर्मशाला निर्माण',
-            'vivah' => 'कन्या विवाह सहायता',
-            'ann' => 'अन्न सेवा / लंगर',
-            'shiksha' => 'शिक्षा एवं छात्रवृत्ति',
+            'ram-mandir', 'mandir', 'kalyan' => 'मंदिर निर्माण',
+            'dharamshala' => 'धर्मशाला',
+            'vivah' => 'सामूहिक विवाह',
+            'ann' => 'अन्न सेवा',
+            'shiksha' => 'शिक्षा सहायता',
             'mahila' => 'महिला स्वावलंबन',
             'gaushala' => 'गौ सेवा',
             'vriddh' => 'वरिष्ठ सेवा',
-            'kalyan' => 'श्री राम मंदिर निर्माण',
-            'membership' => 'सदस्यता सहयोग',
-            'mandir' => 'श्री राम मंदिर निर्माण',
-            default => $project !== '' ? $project : 'श्री राम मंदिर निर्माण',
+            'yuva' => 'समाज सेवा',
+            'membership' => 'सहयोग',
+            default => $project !== '' ? 'मंदिर निर्माण' : 'मंदिर निर्माण',
         };
     }
 
@@ -145,7 +147,6 @@ class DonationReceiptImageService
             $use -= 0.5;
         }
 
-        // If still too long, truncate with ellipsis
         while ($use >= 8) {
             $box = imagettfbbox($use, 0, $font, $text);
             $w = abs($box[2] - $box[0]);
