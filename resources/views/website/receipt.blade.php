@@ -2,10 +2,6 @@
 
 @section('title', 'दान रसीद')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/donation-receipt.css') }}">
-@endpush
-
 @section('content')
     <div class="page-hero no-print">
         <h1><span class="lang-hi">भुगतान सफल — दान रसीद</span><span class="lang-en">Payment successful — donation receipt</span></h1>
@@ -22,10 +18,16 @@
         <a class="btn btn-green" href="{{ url('/receipt/'.$payment->id.'/download') }}">
             <span class="lang-hi">JPG डाउनलोड</span><span class="lang-en">Download JPG</span>
         </a>
-        <a class="btn btn-line" href="{{ url('/transactions') }}">
-            <span class="lang-hi">ट्रांजैक्शन</span><span class="lang-en">Transactions</span>
+        <a class="btn btn-line" href="{{ url('/my-receipts') }}">
+            <span class="lang-hi">मेरी रसीदें</span><span class="lang-en">My receipts</span>
         </a>
     </div>
 
-    <x-donation-receipt-slip :payment="$payment" :amount-words="$amountWords" />
+    <div class="receipt-image-wrap" style="max-width:560px;margin:0 auto 24px;padding:0 10px;">
+        <img
+            src="{{ url('/receipt/'.$payment->id.'/image') }}?t={{ time() }}"
+            alt="दान रसीद {{ $payment->receipt_no }}"
+            style="width:100%;height:auto;display:block;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);background:#4a0e0e;"
+        >
+    </div>
 @endsection
