@@ -3,6 +3,13 @@
 @section('title', 'समाचार')
 
 @section('content')
+    @php
+        if (! isset($posts)) {
+            $posts = \Illuminate\Support\Facades\Schema::hasTable('news_posts')
+                ? \App\Models\NewsPost::query()->published()->orderByDesc('published_at')->orderBy('sort_order')->get()
+                : collect();
+        }
+    @endphp
     <div class="page-hero">
         <h1><span class="lang-hi">समाचार</span><span class="lang-en">News</span></h1>
         <p class="muted"><span class="lang-hi">केवल एडमिन द्वारा प्रकाशित समाचार।</span><span class="lang-en">Only news published by admin.</span></p>

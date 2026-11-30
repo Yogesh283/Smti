@@ -3,6 +3,19 @@
 @section('title', 'पारदर्शिता')
 
 @section('content')
+    @php
+        if (! isset($donors)) {
+            $donors = \App\Models\Payment::query()
+                ->where('status', 'paid')
+                ->when(
+                    \Illuminate\Support\Facades\Schema::hasColumn('payments', 'show_on_donor_list'),
+                    fn ($q) => $q->where('show_on_donor_list', true)
+                )
+                ->whereRaw("receipt_no REGEXP '^[0-9]+$'")
+                ->orderByRaw('CAST(receipt_no AS UNSIGNED) asc')
+                ->paginate(50);
+        }
+    @endphp
     <div class="page-hero">
         <h1><span class="lang-hi">दानदाताओं की सूची</span><span class="lang-en">Donor list</span></h1>
         <p class="muted"><span class="lang-hi">नाम, रसीद क्रमांक, राशि और तारीख।</span><span class="lang-en">Name, receipt no, amount and date.</span></p>
@@ -21,17 +34,17 @@
             <tbody>
                 @forelse ($donors as $i => $d)
                     <tr>
-                        <td style="padding:8px;">{{ $donors->firstItem() + $i }}</td>
-                        <td style="padding:8px;">{{ $d->displayName() }}</td>
+                        <td style="padding:8px;">{{ method_exists($donors, 'firstItem') ? ($donors->firstItem() + $i) : ($i + 1) }}</td>
+                        <td style="padding:8px;">{{ method_exists($d, 'displayName') ? $d->displayName() : ($d->donor_name ?? $d->user?->name ?? 'दानदाता') }}</td>
                         <td style="padding:8px;">{{ $d->receipt_no }}</td>
                         <td style="padding:8px;">₹ {{ number_format($d->amount) }}</td>
-                        <td style="padding:8px;">{{ optional($d->donated_on ?: $d->paid_at)->format('d-m-Y') }}</td>
+                        <td style="padding:8px;">{{ optional($d->donated_on ?? $d->paid_at)->format('d-m-Y') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" style="padding:12px;" class="muted"><span class="lang-hi">अभी कोई स्वीकृत दान नहीं।</span><span class="lang-en">No approved donations yet.</span></td></tr>
                 @endforelse
             </tbody>
         </table>
-        <div style="padding:12px;">{{ $donors->links() }}</div>
+        <div style="padding:12px;">{{ method_exists($donors, 'links') ? $donors->links() : '' }}</div>
     </div>
 @endsection
