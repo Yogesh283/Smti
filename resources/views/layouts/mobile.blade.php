@@ -22,7 +22,6 @@
                 <nav id="app-menu" class="app-drawer" data-nav>
                     <a href="{{ url('/app/home') }}"><span class="lang-hi">होम</span><span class="lang-en">Home</span></a>
                     <a href="{{ url('/app/projects') }}"><span class="lang-hi">प्रोजेक्ट</span><span class="lang-en">Projects</span></a>
-                    <a @auth data-membership @endauth href="{{ auth()->check() ? url('/app/payment').'?type=membership&amount=100&project=membership&method=upi' : url('/app/membership') }}"><span class="lang-hi">सदस्यता</span><span class="lang-en">Membership</span></a>
                     <a href="{{ url('/app/donate') }}"><span class="lang-hi">दान</span><span class="lang-en">Donate</span></a>
                     <a href="{{ url('/app/dashboard') }}"><span class="lang-hi">प्रोफाइल</span><span class="lang-en">Profile</span></a>
                     @auth

@@ -30,12 +30,15 @@
             </div>
         </div>
         <div class="home-gallery">
-            @forelse (($gallery ?? []) as $i => $media)
-                <figure class="home-shot {{ $i === 0 ? 'wide' : '' }}">
+            <figure class="home-shot wide">
+                <img src="{{ asset('images/bhumi-pujan-banner.jpg') }}" alt="श्री राम मंदिर निर्माण भूमिपूजन — लंगापुरा आष्टा" loading="lazy">
+            </figure>
+            @forelse (($gallery ?? []) as $media)
+                <figure class="home-shot">
                     <img src="{{ $media->url() }}" alt="{{ $media->title ?: 'समाज' }}" loading="lazy">
                 </figure>
             @empty
-                <figure class="home-shot wide"><img src="{{ asset('images/home-g4.jpeg') }}" alt="समाज की बैठक" loading="lazy"></figure>
+                <figure class="home-shot"><img src="{{ asset('images/home-g4.jpeg') }}" alt="समाज की बैठक" loading="lazy"></figure>
                 <figure class="home-shot"><img src="{{ asset('images/home-g1.jpeg') }}" alt="समाज कार्यक्रम" loading="lazy"></figure>
                 <figure class="home-shot"><img src="{{ asset('images/home-g2.jpeg') }}" alt="स्वागत और अभिनंदन" loading="lazy"></figure>
                 <figure class="home-shot"><img src="{{ asset('images/home-g3.jpeg') }}" alt="सामूहिक सम्मान" loading="lazy"></figure>
@@ -50,6 +53,34 @@
             <video class="home-video" controls playsinline preload="metadata" poster="{{ ($gallery[0] ?? null)?->url() ?? asset('images/home-g4.jpeg') }}">
                 <source src="{{ ($homeVideo ?? null)?->url() ?? asset('images/home-story.mp4') }}" type="video/mp4">
             </video>
+        </div>
+    </section>
+
+    <section class="section" id="registration">
+        <div class="section-head">
+            <div>
+                <h2>पंजीयन प्रमाण पत्र</h2>
+                <p class="muted">मध्य प्रदेश शासन द्वारा पंजीकृत समिति — भरोसे और पारदर्शिता का प्रमाण।</p>
+            </div>
+        </div>
+        <div class="reg-cert-panel">
+            <div class="reg-cert-copy">
+                <p class="reg-cert-kicker">शासकीय पंजीयन</p>
+                <h3>श्री राम फूलमाली समाज कल्याण समिति, आष्टा</h3>
+                <ul class="check">
+                    <li>पंजीयन क्रमांक: <strong>01/02/03/35021/19</strong></li>
+                    <li>पंजीयन तिथि: <strong>23 फरवरी 2019</strong></li>
+                    <li>अधिनियम: मध्य प्रदेश सोसायटी रजिस्ट्रीकरण अधिनियम, 1973</li>
+                    <li>पता: वार्ड नं. 6, लंगापुरा, आष्टा, जिला सीहोर (म.प्र.) 466116</li>
+                </ul>
+                <a class="btn btn-gold" href="{{ asset('images/registration-certificate.jpg') }}" target="_blank" rel="noopener">पूर्ण प्रमाण पत्र देखें</a>
+            </div>
+            <figure class="reg-cert-frame">
+                <a href="{{ asset('images/registration-certificate.jpg') }}" target="_blank" rel="noopener" aria-label="पंजीयन प्रमाण पत्र बड़ा देखें">
+                    <img src="{{ asset('images/registration-certificate.jpg') }}" alt="समिति का पंजीयन प्रमाण पत्र — श्री राम फूलमाली समाज कल्याण समिति आष्टा" loading="lazy">
+                </a>
+                <figcaption>सरकारी डिजिटल हस्ताक्षर सहित प्रमाणित दस्तावेज़</figcaption>
+            </figure>
         </div>
     </section>
 
@@ -118,13 +149,14 @@
         <div class="project-grid projects-grid">
             <article class="project-card" id="membership">
                 <div class="project-shot"><img src="{{ asset('images/services/membership.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/membership.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#c8880b">1</span><div><h3>सदस्यता अभियान</h3><p class="lead">संगठन की नींव</p></div></div>
-                <p><span class="badge">तैयारी में</span></p>
-                <p><strong>उद्देश्य:</strong> समाज के लोगों को एक साझा मंच से जोड़ना और व्यवस्थित सदस्यता बनाना।</p>
-                <p><strong>क्यों जरूरी:</strong> कई लोग सेवा में भाग लेना चाहते हैं, पर जुड़ने और अपनी भागीदारी दर्ज कराने का एक समान मंच नहीं है।</p>
+                <div class="project-top"><span class="num" style="background:#c8880b">1</span><div><h3>सहयोग एवं दान</h3><p class="lead">जो चाहें उतना दें</p></div></div>
+                <p><span class="badge">खुला</span></p>
+                <p><strong>उद्देश्य:</strong> समाज के सेवा कार्यों के लिए राशि या वस्तु का सहयोग प्राप्त करना।</p>
+                <p><strong>क्यों जरूरी:</strong> हर परिवार अपनी क्षमता के अनुसार सहयोग दे सके — तयशुदा शुल्क के बिना।</p>
                 <details class="more"><summary>विस्तार से जानें</summary>
-                    <p>लाभ: सदस्यता संख्या और डिजिटल पहचान-पत्र, गतिविधियों की जानकारी, कार्यक्रमों में भागीदारी, और सुझाव रखने का माध्यम।</p>
-                    <p>प्रस्तावित व्यवस्था: एक बार का शुल्क ₹100। यह दान से अलग रहेगा और सदस्यता की रसीद दी जाएगी। शुल्क की वसूली आधिकारिक शुरुआत के बाद होगी।</p>
+                    <p>आप कोई भी राशि दान कर सकते हैं। सफल भुगतान पर रसीद मिलेगी।</p>
+                    <p>वस्तु दान भी दे सकते हैं — तेल, घी, सरसों, सीमेंट, बजरी, अनाज, कपड़े आदि। सूची एडमिन तक पहुँचेगी।</p>
+                    <p><a class="btn btn-gold" href="{{ url('/donate') }}">दान पेज खोलें</a></p>
                 </details>
             </article>
             <article class="project-card" id="vivah">
@@ -231,14 +263,14 @@
     <section class="section" id="clear">
         <div class="section-head">
             <div>
-                <h2>सदस्यता और दान — साफ बात</h2>
-                <p class="muted">भरोसा यहीं से बनता है। अभी कोई राशि जमा नहीं हो रही।</p>
+                <h2>दान — साफ बात</h2>
+                <p class="muted">भरोसा यहीं से बनता है। सहयोग अपनी इच्छा से दें।</p>
             </div>
         </div>
         <div class="aim-grid">
-            <article class="panel"><h3>सदस्यता</h3><p>प्रस्तावित एकमुश्त शुल्क ₹100 है। सदस्यता संख्या, डिजिटल पहचान-पत्र और रसीद की व्यवस्था शुरुआत के बाद होगी। यह शुल्क दान से अलग है।</p></article>
-            <article class="panel"><h3>दान</h3><p>दान सदस्यता से अलग रहेगा। सदस्य बने बिना भी दान हो सकेगा, पर केवल आधिकारिक खाते या अधिकृत माध्यम से, और केवल चालू घोषित प्रोजेक्ट के लिए।</p></article>
-            <article class="panel"><h3>अभी की स्थिति</h3><p>सभी प्रोजेक्ट तैयारी में हैं। उनके लिए दान बंद है। जुटाई गई राशि या लक्ष्य का प्रतिशत इस पेज पर नहीं दिखाया जाएगा।</p></article>
+            <article class="panel"><h3>राशि दान</h3><p>आप अपनी इच्छा के अनुसार कोई भी राशि दान कर सकते हैं। सत्यापित भुगतान के बाद रसीद मिलेगी।</p></article>
+            <article class="panel"><h3>वस्तु दान</h3><p>तेल, घी, सरसों, सीमेंट, बजरी, अनाज, कपड़े — जो भी देना हो, सूची भेजें। समिति संपर्क करेगी।</p></article>
+            <article class="panel"><h3>अभी की स्थिति</h3><p>दान पेज खुला है। राशि और वस्तु दोनों विकल्प उपलब्ध हैं।</p></article>
         </div>
     </section>
 

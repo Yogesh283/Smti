@@ -13,8 +13,8 @@
         </div>
     </div>
     <div class="dash-links" style="margin: 0 16px 12px;">
-        <a href="{{ url('/app/membership') }}"><span class="lang-hi">सदस्यता ₹100</span><span class="lang-en">Membership ₹100</span></a>
         <a href="{{ url('/app/donate') }}"><span class="lang-hi">दान करें</span><span class="lang-en">Donate</span></a>
+        <a href="{{ auth()->check() ? url('/item-offer') : url('/login').'?next='.urlencode('/item-offer') }}"><span class="lang-hi">वस्तु दान</span><span class="lang-en">Item donate</span></a>
     </div>
     @include('partials.projects', ['style' => 'tiles'])
 @endsection

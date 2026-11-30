@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="page-hero">
-        <h1><span class="lang-hi">वस्तु / सामग्री दान</span><span class="lang-en">Item / material offering</span></h1>
-        <p class="muted"><span class="lang-hi">पैसे के अलावा भी दे सकते हैं — सीमेंट, गट्टा, अनाज, वस्त्र, मंदिर की घंटी या कोई और सामान। नीचे लिखकर भेजें। ट्रस्ट बाद में संपर्क करेगा।</span><span class="lang-en">Besides money, you can offer cement, gravel, grain, clothes, a temple bell, or any other item. Type it below and submit. The trust will contact you later.</span></p>
+        <h1><span class="lang-hi">वस्तु / सामग्री दान</span><span class="lang-en">Item / material donation</span></h1>
+        <p class="muted"><span class="lang-hi">जो भी वस्तु या सामग्री देना चाहें, स्वयं लिखें। सूची समिति तक पहुँचेगी।</span><span class="lang-en">Write yourself whatever items or materials you wish to give. Your list reaches the samiti.</span></p>
     </div>
 
     @if (session('item_offer_ok'))
@@ -26,14 +26,14 @@
         <label class="field">
             <span class="lang-hi">क्या-क्या देना चाहते हैं?</span>
             <span class="lang-en">What would you like to give?</span>
-            <textarea name="items_text" rows="6" required maxlength="2000" data-ph-hi="उदाहरण: 10 बोरी सीमेंट, 2 ट्रॉली गट्टा, 50 किलो गेहूँ, पुराने वस्त्र, मंदिर की घंटी…" data-ph-en="Example: 10 bags of cement, 2 trolley gravel, 50 kg wheat, old clothes, temple bell…">{{ old('items_text') }}</textarea>
+            <textarea name="items_text" rows="6" required maxlength="2000" data-ph-hi="उदाहरण: 10 बोरी सीमेंट, 2 ट्रॉली बजरी, 5 लीटर घी…" data-ph-en="Example: 10 bags cement, 2 trolley gravel, 5 litres ghee…">{{ old('items_text') }}</textarea>
         </label>
         @error('items_text')
             <p class="form-error">
                 @if ($message === 'items_long')
                     <span class="lang-hi">लिस्ट थोड़ी छोटी लिखें।</span><span class="lang-en">Please keep the list shorter.</span>
                 @else
-                    <span class="lang-hi">कम से कम कुछ आइटम लिखें।</span><span class="lang-en">Please type at least a few items.</span>
+                    <span class="lang-hi">कम से कम एक वस्तु चुनें या लिखें।</span><span class="lang-en">Select or type at least one item.</span>
                 @endif
             </p>
         @enderror
@@ -55,10 +55,10 @@
             <span class="lang-en">Submit the list</span>
         </button>
         <p class="fine">
-            <span class="lang-hi">यह ऑफ़र डेटाबेस में सेव होती है। पिकअप/डिलीवरी की व्यवस्था बाद में संपर्क से तय होगी।</span>
-            <span class="lang-en">This offer is saved in the database. Pickup or delivery will be arranged later by contact.</span>
+            <span class="lang-hi">यह सूची डेटाबेस में सेव होती है और एडमिन पैनल में दिखती है।</span>
+            <span class="lang-en">This list is saved and shown in the admin panel.</span>
         </p>
-        <p><a class="btn btn-line" href="{{ url('/donate') }}"><span class="lang-hi">पैसे से दान करें</span><span class="lang-en">Donate with money</span></a></p>
+        <p><a class="btn btn-line" href="{{ url('/donate') }}"><span class="lang-hi">राशि से दान करें</span><span class="lang-en">Donate money</span></a></p>
     </form>
 
     @if ($offers->isNotEmpty())

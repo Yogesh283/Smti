@@ -23,7 +23,7 @@ Route::view('/news', 'website.news');
 Route::view('/contact', 'website.contact');
 Route::view('/info', 'website.info');
 Route::view('/see-more', 'website.see-more');
-Route::view('/membership', 'website.membership');
+Route::redirect('/membership', '/donate');
 Route::get('/verify-member/{code}', [MemberCardController::class, 'verify'])
     ->where('code', '[A-Za-z0-9\\-]{4,40}');
 Route::get('/verify-member/{code}/photo', [MemberCardController::class, 'verifyPhoto'])
@@ -31,7 +31,7 @@ Route::get('/verify-member/{code}/photo', [MemberCardController::class, 'verifyP
 
 Route::view('/app', 'app.launch');
 Route::view('/app/home', 'app.home');
-Route::view('/app/membership', 'app.membership');
+Route::redirect('/app/membership', '/app/donate');
 Route::view('/app/projects', 'app.projects');
 Route::view('/app/donate', 'app.donate');
 Route::view('/app/purpose', 'app.purpose');

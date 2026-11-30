@@ -517,23 +517,18 @@
             var picked = selection();
             var isConfirm = payLink.hasAttribute("data-pay-confirm");
 
-            if (picked.type === "membership" && isConfirm) {
+            if (isConfirm) {
                 if (!window.samajUser) {
                     var back = window.location.pathname + window.location.search;
                     window.location.href = (window.samajLogin || "/login") + "?next=" + encodeURIComponent(back);
                     return;
                 }
                 confirmPayment({
-                    type: "membership",
-                    project: "membership",
-                    amount: 100,
+                    type: "donation",
+                    project: picked.project === "membership" ? "kalyan" : (picked.project || "kalyan"),
+                    amount: picked.amount || "501",
                     method: picked.method || "upi"
                 });
-                return;
-            }
-
-            if (isConfirm) {
-                confirmPayment(picked);
                 return;
             }
 
@@ -602,8 +597,14 @@
         }
 
         var typeQ = params.get("type") || "donation";
-        var amountQ = params.get("amount") || (typeQ === "membership" ? "100" : "501");
-        var projectQ = params.get("project") || (typeQ === "membership" ? "membership" : "yuva");
+        var amountQ = params.get("amount") || "501";
+        var projectQ = params.get("project") || "kalyan";
+        if (projectQ === "membership") {
+            projectQ = "kalyan";
+        }
+        if (typeQ === "membership") {
+            typeQ = "donation";
+        }
         var methodQ = params.get("method") || "upi";
         var dateQ = new Date().toLocaleDateString(isEn() ? "en-IN" : "hi-IN", { day: "2-digit", month: "long", year: "numeric" });
         setText("amount", "₹ " + amountQ);

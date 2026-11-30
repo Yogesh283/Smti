@@ -5,10 +5,33 @@
             <p class="muted"><span class="lang-hi">हर सेवा के लिए अलग झलक — विवाह, शिक्षा और अन्य सामाजिक सेवाएँ।</span><span class="lang-en">A separate look for each service — marriage, education and other community work.</span></p>
         </div>
     </div>
+
+    <a class="service-now-card" href="{{ url('/donate') }}" id="service-ram-mandir">
+        <div class="service-now-media">
+            <img src="{{ asset('images/services/ram-mandir.jpg') }}" alt="श्री राम मंदिर निर्माण" loading="lazy">
+            <span class="service-now-badge">
+                <span class="lang-hi">अभी चल रहा है</span>
+                <span class="lang-en">Currently working</span>
+            </span>
+        </div>
+        <div class="service-now-body">
+            <p class="service-lead lang-hi">मुख्य कार्य</p>
+            <p class="service-lead lang-en">Main work</p>
+            <h3 class="lang-hi">श्री राम मंदिर निर्माण</h3>
+            <h3 class="lang-en">Shri Ram Mandir construction</h3>
+            <p class="lang-hi">लंगापुरा आष्टा में मंदिर निर्माण हेतु सहयोग — राशि या वस्तु दान से जुड़ें।</p>
+            <p class="lang-en">Support Mandir construction at Langapura Ashta — donate money or materials.</p>
+            <span class="btn btn-gold service-now-cta">
+                <span class="lang-hi">अब सहयोग करें</span>
+                <span class="lang-en">Support now</span>
+            </span>
+        </div>
+    </a>
+
     <div class="service-grid">
         @php
             $services = [
-                ['id' => 'membership', 'img' => 'membership', 'hi' => ['title' => 'सदस्यता अभियान', 'lead' => 'संगठन की नींव', 'desc' => 'समाज को एक मंच से जोड़ना और व्यवस्थित सदस्यता।'], 'en' => ['title' => 'Membership drive', 'lead' => 'Foundation of organisation', 'desc' => 'Connect the community on one platform with organised membership.']],
+                ['id' => 'membership', 'img' => 'membership', 'hi' => ['title' => 'सहयोग एवं दान', 'lead' => 'जो चाहें उतना दें', 'desc' => 'राशि या वस्तु — जो भी सहयोग देना चाहें स्वयं लिखें।'], 'en' => ['title' => 'Support & donate', 'lead' => 'Give what you wish', 'desc' => 'Money or items — write yourself whatever you wish to give.']],
                 ['id' => 'vivah', 'img' => 'vivah', 'hi' => ['title' => 'सामूहिक विवाह', 'lead' => 'सम्मान और संबल', 'desc' => 'पात्र परिवारों के लिए सादगीपूर्ण सामूहिक विवाह सहयोग।'], 'en' => ['title' => 'Community marriages', 'lead' => 'Dignity and support', 'desc' => 'Simple, dignified mass-marriage support for eligible families.']],
                 ['id' => 'shiksha', 'img' => 'shiksha', 'hi' => ['title' => 'शिक्षा एवं छात्रवृत्ति', 'lead' => 'पढ़ाई जारी रहे', 'desc' => 'विद्यार्थियों को शिक्षा सामग्री और मार्गदर्शन सहायता।'], 'en' => ['title' => 'Education & scholarships', 'lead' => 'Keep studies going', 'desc' => 'Study material and guidance support for students.']],
                 ['id' => 'dharamshala', 'img' => 'dharamshala', 'hi' => ['title' => 'धर्मशाला', 'lead' => 'सामुदायिक स्थान', 'desc' => 'बैठक, कार्यक्रम और सामाजिक गतिविधियों का केंद्र।'], 'en' => ['title' => 'Dharamshala', 'lead' => 'Community space', 'desc' => 'A hub for meetings, programmes and community activities.']],

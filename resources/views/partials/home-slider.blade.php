@@ -10,9 +10,9 @@
                 'headline_en' => 'Shri Ram Phoolmali Samaj Kalyan Samiti',
                 'subtitle' => 'शिक्षा, सहयोग, महिला स्वावलंबन और समाज सेवा के माध्यम से कल्याण',
                 'subtitle_en' => 'Welfare through education, support, women’s self-reliance and community service',
-                'cta_text' => 'सदस्यता लें',
-                'cta_text_en' => 'Become a member',
-                'cta_url' => url('/membership'),
+                'cta_text' => 'दान करें',
+                'cta_text_en' => 'Donate',
+                'cta_url' => url('/donate'),
             ],
             [
                 'url' => asset('images/home-g4.jpeg'),
@@ -48,9 +48,9 @@
             'headline_en' => $s->headline_en ?: ($s->headline ?: 'Shri Ram Phoolmali Samaj Kalyan Samiti'),
             'subtitle' => $s->subtitle,
             'subtitle_en' => $s->subtitle_en ?: $s->subtitle,
-            'cta_text' => $s->cta_text ?: 'सदस्यता लें',
-            'cta_text_en' => $s->cta_text_en ?: 'Become a member',
-            'cta_url' => $s->cta_url ?: url('/membership'),
+            'cta_text' => $s->cta_text ?: 'दान करें',
+            'cta_text_en' => $s->cta_text_en ?: 'Donate',
+            'cta_url' => $s->cta_url ?: url('/donate'),
         ]);
     }
 @endphp
@@ -91,7 +91,7 @@
                         <span class="lang-hi">पंजीकृत समिति</span><span class="lang-en">Registered samiti</span>
                         <span class="lang-hi">पारदर्शी रिकॉर्ड</span><span class="lang-en">Transparent records</span>
                         <span class="lang-hi">सेवा आधारित</span><span class="lang-en">Service led</span>
-                        <span class="lang-hi">सदस्यता ₹100</span><span class="lang-en">Membership ₹100</span>
+                        <span class="lang-hi">स्वतंत्र दान</span><span class="lang-en">Donate freely</span>
                     </div>
                 </div>
             </article>

@@ -49,31 +49,13 @@ class PaymentController extends Controller
 
         $data['utr'] = strtoupper(trim($data['utr']));
 
-        if ($data['type'] === 'membership') {
-            $data['project'] = 'membership';
-            $data['amount'] = 100;
-        }
-
-        if ($data['type'] === 'donation' && $data['project'] === 'membership') {
-            return response()->json(['message' => 'project_invalid'], 422);
+        // Membership fee removed — treat every payment as a free-amount donation.
+        $data['type'] = 'donation';
+        if ($data['project'] === 'membership') {
+            $data['project'] = 'kalyan';
         }
 
         $user = $request->user();
-
-        if ($data['type'] === 'membership') {
-            $exists = Payment::query()
-                ->where('user_id', $user->id)
-                ->where('type', 'membership')
-                ->whereIn('status', ['paid', 'pending'])
-                ->exists();
-
-            if ($exists) {
-                return response()->json([
-                    'message' => 'already_member',
-                    'redirect' => url('/transactions'),
-                ]);
-            }
-        }
 
         $payment = DB::transaction(function () use ($user, $data) {
             $receipt = $this->uniqueReceiptNo();

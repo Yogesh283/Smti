@@ -11,7 +11,7 @@
         <article class="trust">
             <h2><span class="lang-hi">सदस्यता</span><span class="lang-en">Membership</span></h2>
             <p><span class="lang-hi">प्रस्तावित एक बार का शुल्क ₹100। दान से अलग।</span><span class="lang-en">Proposed one-time fee ₹100. Separate from a donation.</span></p>
-            <a class="btn btn-line" href="{{ url('/membership') }}"><span class="lang-hi">सदस्यता पेज</span><span class="lang-en">Membership page</span></a>
+            <a class="btn btn-line" href="{{ url('/donate') }}"><span class="lang-hi">दान पेज</span><span class="lang-en">Donate page</span></a>
         </article>
         <article class="trust">
             <h2><span class="lang-hi">पैसे का दान</span><span class="lang-en">Money donation</span></h2>

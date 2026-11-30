@@ -14,6 +14,9 @@
     @stack('styles')
 </head>
 <body>
+    @hasSection('top')
+        @yield('top')
+    @endif
     <header class="mast">
         <div class="wrap mast-grid">
             <div class="mast-copy">
@@ -22,13 +25,22 @@
                         <p class="eyebrow"><span class="lang-hi">समाज कल्याण समिति</span><span class="lang-en">Samaj Kalyan Samiti</span></p>
                         <p class="site-name"><span class="lang-hi">श्रीराम फुलमाली समाज कल्याण समिति</span><span class="lang-en">Shri Ram Phoolmali Samaj Kalyan Samiti</span></p>
                         <p class="tagline"><span class="lang-hi">एक समाज — एक संकल्प — सेवा और विकास का साझा प्रयास</span><span class="lang-en">One community — one resolve — a shared effort of service and progress</span></p>
-                        <p class="reg-line"><span class="lang-hi">पंजी.क्र. 01/02/03/35021/19 · वार्ड नं. 6, लंगापुरा, आष्टा, जिला सीहोर (म.प्र.) 466116</span><span class="lang-en">Reg. No. 01/02/03/35021/19 · Ward No. 6, Langapura, Ashta, Dist. Sehore (M.P.) 466116</span></p>
+                        <p class="reg-line">
+                            <span class="reg-line-no">
+                                <span class="lang-hi">पंजी.क्र. 01/02/03/35021/19</span>
+                                <span class="lang-en">Reg. No. 01/02/03/35021/19</span>
+                            </span>
+                            <span class="reg-line-addr">
+                                <span class="lang-hi">वार्ड नं. 6, लंगापुरा, आष्टा, जिला सीहोर (म.प्र.) 466116</span>
+                                <span class="lang-en">Ward No. 6, Langapura, Ashta, Dist. Sehore (M.P.) 466116</span>
+                            </span>
+                        </p>
                     </div>
                 </div>
                 <div class="mast-side">
                     <blockquote class="quote-box"><span class="lang-hi">“एकता से संगठन, संगठन से सेवा, सेवा से समाज का उत्थान।”</span><span class="lang-en">“From unity comes organisation, from organisation service, and from service the rise of the community.”</span></blockquote>
-                    <a class="gold-badge lang-hi" @auth data-membership @endauth href="{{ auth()->check() ? url('/payment').'?type=membership&amount=100&project=membership&method=upi' : url('/#membership') }}">प्रस्तावित सदस्यता ₹100<br>एक बार का शुल्क, दान से अलग</a>
-                    <a class="gold-badge lang-en" @auth data-membership @endauth href="{{ auth()->check() ? url('/payment').'?type=membership&amount=100&project=membership&method=upi' : url('/#membership-en') }}">Proposed membership ₹100<br>One-time fee, separate from a donation</a>
+                    <a class="gold-badge lang-hi" href="{{ auth()->check() ? url('/donate') : url('/login').'?next='.urlencode('/donate') }}">दान करें<br>जो चाहें उतना — राशि या वस्तु</a>
+                    <a class="gold-badge lang-en" href="{{ auth()->check() ? url('/donate') : url('/login').'?next='.urlencode('/donate') }}">Donate<br>Any amount or items you wish</a>
                 </div>
             </div>
         </div>
@@ -70,7 +82,7 @@
                     <a href="{{ url('/#feedback') }}"><span class="lang-hi">फीडबैक</span><span class="lang-en">Feedback</span></a>
                     <a class="{{ request()->is('complaint') ? 'is-active' : '' }}" href="{{ url('/complaint') }}"><span class="lang-hi">शिकायत</span><span class="lang-en">Complaint</span></a>
                     <a class="{{ request()->is('info') ? 'is-active' : '' }}" href="{{ url('/info') }}"><span class="lang-hi">इन्फो</span><span class="lang-en">Info</span></a>
-                    <a class="{{ request()->is('membership') ? 'is-active' : '' }}" @auth data-membership @endauth href="{{ auth()->check() ? url('/payment').'?type=membership&amount=100&project=membership&method=upi' : url('/membership') }}"><span class="lang-hi">मेंबरशिप</span><span class="lang-en">Membership</span></a>
+                    <a class="{{ request()->is('donate') ? 'is-active' : '' }}" href="{{ auth()->check() ? url('/donate') : url('/login').'?next='.urlencode('/donate') }}"><span class="lang-hi">दान</span><span class="lang-en">Donate</span></a>
                     <a class="{{ request()->is('see-more') ? 'is-active' : '' }}" href="{{ url('/see-more') }}"><span class="lang-hi">सी मोर</span><span class="lang-en">See more</span></a>
                     @guest
                         <a class="{{ request()->is('login') ? 'is-active' : '' }}" href="{{ url('/login') }}"><span class="lang-hi">लॉगिन</span><span class="lang-en">Login</span></a>

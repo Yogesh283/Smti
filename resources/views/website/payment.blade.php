@@ -30,8 +30,8 @@
             <button class="pay-method is-selected" type="button" data-method="upi">UPI<small><span class="lang-hi">QR स्कैन / UPI ऐप</span><span class="lang-en">QR scan / UPI app</span></small></button>
         </div>
 
-        <label class="field" @if (request('type') === 'membership') hidden @endif><span class="lang-hi">राशि</span><span class="lang-en">Amount</span>
-            <input data-amount-input inputmode="numeric" value="{{ request('type') === 'membership' ? '100' : (request('amount') ?: '501') }}" @if (request('type') === 'membership') readonly @endif>
+        <label class="field"><span class="lang-hi">राशि</span><span class="lang-en">Amount</span>
+            <input data-amount-input inputmode="numeric" value="{{ request('amount') ?: '501' }}">
         </label>
 
         <label class="field">
@@ -43,11 +43,7 @@
         <p class="form-error" data-utr-error hidden></p>
 
         <a class="btn btn-green btn-block" href="#" data-go data-pay-confirm>
-            @if (request('type') === 'membership')
-                <span class="lang-hi">UTR जमा करें (₹100)</span><span class="lang-en">Submit UTR (₹100)</span>
-            @else
-                <span class="lang-hi">UTR जमा करें — अप्रूवल के लिए</span><span class="lang-en">Submit UTR for approval</span>
-            @endif
+            <span class="lang-hi">UTR जमा करें — अप्रूवल के लिए</span><span class="lang-en">Submit UTR for approval</span>
         </a>
         <a class="btn btn-line btn-block" href="{{ url('/transactions') }}"><span class="lang-hi">मेरी ट्रांजैक्शन देखें</span><span class="lang-en">My transactions</span></a>
     </div>

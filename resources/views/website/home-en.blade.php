@@ -18,12 +18,15 @@
         </div>
     </div>
     <div class="home-gallery">
-        @forelse (($gallery ?? []) as $i => $media)
-            <figure class="home-shot {{ $i === 0 ? 'wide' : '' }}">
+        <figure class="home-shot wide">
+            <img src="{{ asset('images/bhumi-pujan-banner.jpg') }}" alt="Shri Ram Mandir Bhumi Pujan — Langapura Ashta" loading="lazy">
+        </figure>
+        @forelse (($gallery ?? []) as $media)
+            <figure class="home-shot">
                 <img src="{{ $media->url() }}" alt="{{ $media->title ?: 'Community' }}" loading="lazy">
             </figure>
         @empty
-            <figure class="home-shot wide"><img src="{{ asset('images/home-g4.jpeg') }}" alt="Community gathering" loading="lazy"></figure>
+            <figure class="home-shot"><img src="{{ asset('images/home-g4.jpeg') }}" alt="Community gathering" loading="lazy"></figure>
             <figure class="home-shot"><img src="{{ asset('images/home-g1.jpeg') }}" alt="Community programme" loading="lazy"></figure>
             <figure class="home-shot"><img src="{{ asset('images/home-g2.jpeg') }}" alt="Welcome and felicitation" loading="lazy"></figure>
             <figure class="home-shot"><img src="{{ asset('images/home-g3.jpeg') }}" alt="Shared honour" loading="lazy"></figure>
@@ -38,6 +41,34 @@
         <video class="home-video" controls playsinline preload="metadata" poster="{{ ($gallery[0] ?? null)?->url() ?? asset('images/home-g4.jpeg') }}">
             <source src="{{ ($homeVideo ?? null)?->url() ?? asset('images/home-story.mp4') }}" type="video/mp4">
         </video>
+    </div>
+</section>
+
+<section class="section" id="registration-en">
+    <div class="section-head">
+        <div>
+            <h2>Registration certificate</h2>
+            <p class="muted">A society registered by the Government of Madhya Pradesh — proof of trust and transparency.</p>
+        </div>
+    </div>
+    <div class="reg-cert-panel">
+        <div class="reg-cert-copy">
+            <p class="reg-cert-kicker">Official registration</p>
+            <h3>Shri Ram Phoolmali Samaj Kalyan Samiti, Ashta</h3>
+            <ul class="check">
+                <li>Registration No.: <strong>01/02/03/35021/19</strong></li>
+                <li>Date: <strong>23 February 2019</strong></li>
+                <li>Act: M.P. Society Registration Act, 1973</li>
+                <li>Address: Ward No. 6, Langapura, Ashta, Dist. Sehore (M.P.) 466116</li>
+            </ul>
+            <a class="btn btn-gold" href="{{ asset('images/registration-certificate.jpg') }}" target="_blank" rel="noopener">View full certificate</a>
+        </div>
+        <figure class="reg-cert-frame">
+            <a href="{{ asset('images/registration-certificate.jpg') }}" target="_blank" rel="noopener" aria-label="Open registration certificate">
+                <img src="{{ asset('images/registration-certificate.jpg') }}" alt="Society registration certificate — Shri Ram Phoolmali Samaj Kalyan Samiti Ashta" loading="lazy">
+            </a>
+            <figcaption>Digitally signed government document</figcaption>
+        </figure>
     </div>
 </section>
 
@@ -104,13 +135,14 @@
     <div class="project-grid projects-grid">
         <article class="project-card" id="membership-en">
             <div class="project-shot"><img src="{{ asset('images/services/membership.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/membership.jpg') }}" alt="" loading="lazy"></div>
-            <div class="project-top"><span class="num" style="background:#c8880b">1</span><div><h3>Membership drive</h3><p class="lead">The foundation</p></div></div>
-            <p><span class="badge">In preparation</span></p>
-            <p><strong>Purpose:</strong> Connect people to one shared platform and build an orderly membership.</p>
-            <p><strong>Why it is needed:</strong> Many people want to take part in service, but there is no single place to join and record that participation.</p>
+            <div class="project-top"><span class="num" style="background:#c8880b">1</span><div><h3>Support & donate</h3><p class="lead">Give what you wish</p></div></div>
+            <p><span class="badge">Open</span></p>
+            <p><strong>Purpose:</strong> Receive money or item support for community service work.</p>
+            <p><strong>Why it is needed:</strong> Every family should be able to contribute according to their capacity — without a fixed fee.</p>
             <details class="more"><summary>Read more</summary>
-                <p>Benefit: a membership number and digital identity card, news of activities, a chance to join programmes, and a way to offer suggestions.</p>
-                <p>Proposed arrangement: a one-time fee of ₹100, separate from a donation, with a membership receipt. Collection starts only after the official launch.</p>
+                <p>Donate any amount. After verified payment you receive a receipt.</p>
+                <p>You may also offer items — oil, ghee, mustard, cement, gravel, grain, clothes and more.</p>
+                <p><a class="btn btn-gold" href="{{ url('/donate') }}">Open donate page</a></p>
             </details>
         </article>
         <article class="project-card">
@@ -201,14 +233,14 @@
 <section class="section">
     <div class="section-head">
         <div>
-            <h2>Membership and donations — stated clearly</h2>
-            <p class="muted">Trust is built here. No money is being collected right now.</p>
+            <h2>Donations — stated clearly</h2>
+            <p class="muted">Trust is built here. Contribute as you wish.</p>
         </div>
     </div>
     <div class="aim-grid">
-        <article class="panel"><h3>Membership</h3><p>The proposed one-time fee is ₹100. A membership number, digital identity card and receipt will follow the launch. This fee is separate from a donation.</p></article>
-        <article class="panel"><h3>Donation</h3><p>A donation is separate from membership. A person may donate without becoming a member, but only through an official account, and only for a project declared live.</p></article>
-        <article class="panel"><h3>Where things stand</h3><p>All projects are in preparation. Donations for them are closed. This page does not show money raised or a target percentage.</p></article>
+        <article class="panel"><h3>Money donation</h3><p>Donate any amount you wish. After verified payment you receive a receipt.</p></article>
+        <article class="panel"><h3>Item donation</h3><p>Oil, ghee, mustard, cement, gravel, grain, clothes — send a list. The samiti will contact you.</p></article>
+        <article class="panel"><h3>Where things stand</h3><p>The donate page is open for both money and item contributions.</p></article>
     </div>
 </section>
 

@@ -9,13 +9,13 @@
     </div>
     <div class="trust-grid">
         <article class="trust"><h2><span class="lang-hi">शिक्षा</span><span class="lang-en">Education</span></h2><p><span class="lang-hi">पढ़ाई बीच में न रुके, इसलिए विद्यार्थियों की मदद एक अलग प्रोजेक्ट है।</span><span class="lang-en">Studies should not stop, so help for students is a separate project.</span></p></article>
-        <article class="trust"><h2><span class="lang-hi">एकता</span><span class="lang-en">Unity</span></h2><p><span class="lang-hi">₹100 की एक सदस्यता पूरे समाज को नौ कार्यों से जोड़ती है।</span><span class="lang-en">One membership of ₹100 connects the community with the nine works.</span></p></article>
+        <article class="trust"><h2><span class="lang-hi">एकता</span><span class="lang-en">Unity</span></h2><p><span class="lang-hi">हर सहयोग — राशि या वस्तु — समाज के सेवा कार्यों से जोड़ता है।</span><span class="lang-en">Every contribution — money or items — connects to the community’s service work.</span></p></article>
         <article class="trust"><h2><span class="lang-hi">सेवा</span><span class="lang-en">Service</span></h2><p><span class="lang-hi">अन्न, धर्मशाला, विवाह, गौशाला और राहत – सेवा के अलग-अलग रास्ते।</span><span class="lang-en">Food, a dharamshala, weddings, a gaushala and relief are different paths of service.</span></p></article>
         <article class="trust"><h2><span class="lang-hi">स्वाभिमान</span><span class="lang-en">Dignity</span></h2><p><span class="lang-hi">सहयोग दया नहीं, समाज की अपनी सामूहिक जिम्मेदारी है।</span><span class="lang-en">Support is not charity. It is the community’s own shared responsibility.</span></p></article>
     </div>
     <section class="panel" style="margin-top: 16px;">
         <h2><span class="lang-hi">यह मंच अभी क्या करता है?</span><span class="lang-en">What does this platform do right now?</span></h2>
-        <p><span class="lang-hi">लॉगिन, रजिस्टर, OTP जाँच, दान और सदस्यता की रसीद अब डेटाबेस में सेव होती है। अभी लोकल टेस्ट मोड है — असली पेमेंट गेटवे जुड़ने तक बैंक से रुपया नहीं कटता।</span><span class="lang-en">Login, register, OTP check, donations and membership receipts are now saved in the database. Local test mode only — no bank charge until a live payment gateway is connected.</span></p>
-        <a class="btn btn-gold" href="{{ url('/membership') }}"><span class="lang-hi">सदस्यता देखें</span><span class="lang-en">See membership</span></a>
+        <p><span class="lang-hi">लॉगिन, रजिस्टर, दान और रसीद अब डेटाबेस में सेव होती है। आप राशि या वस्तु — जो चाहें सहयोग कर सकते हैं।</span><span class="lang-en">Login, register, donations and receipts are saved in the database. You may contribute money or items as you wish.</span></p>
+        <a class="btn btn-gold" href="{{ url('/donate') }}"><span class="lang-hi">दान करें</span><span class="lang-en">Donate</span></a>
     </section>
 @endsection
