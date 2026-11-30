@@ -60,27 +60,26 @@ class DonationReceiptImageService
         }
 
         /*
-         | Dotted-line centers from template scan (981×1024):
-         | date≈567  name≈603  by≈641  words≈684  thanks≈727
-         | White boxes: क्र 183–357×770–800 | रू 628–877×770–800
+         | New blank template (981×1024) dotted-line centers:
+         | date≈556  name≈589  by≈629  words≈672  thanks≈713
+         | White boxes: क्र 183–357×770–800 | रू 629–878×770–800
          */
-        // Latin names/digits need a bit more Y than Devanagari to match printed Hindi labels
         // दिनांक
-        $this->fitText($im, $this->fontFor($date, true), 17, 712, 574, 170, $date, $black);
+        $this->fitText($im, $this->fontFor($date, true), 17, 712, 566, 170, $date, $black);
 
         // मान्यवर श्री — user/donor name (bold highlight); skip if name missing
         if ($name !== '') {
-            $this->fitText($im, $this->fontFor($name, true), 24, 328, 612, 535, $name, $black, true);
+            $this->fitText($im, $this->fontFor($name, true), 24, 318, 608, 540, $name, $black, true);
         }
 
         // ______ द्वारा मंदिर निर्माण हेतु (clear of temple icon)
-        $this->fitText($im, $this->fontFor('स्वयं', true), 17, 200, 646, 240, 'स्वयं', $black, true);
+        $this->fitText($im, $this->fontFor('स्वयं', true), 17, 200, 638, 240, 'स्वयं', $black, true);
 
         // सहयोग राशि शब्दों में
-        $this->fitText($im, $this->fontFor($wordsLine, true), 15, 418, 690, 460, $wordsLine, $black, true);
+        $this->fitText($im, $this->fontFor($wordsLine, true), 15, 418, 680, 460, $wordsLine, $black, true);
 
         // ______ सधन्यवाद प्राप्त हुई (clear of check icon)
-        $this->fitText($im, $this->fontFor($thanks, true), 15, 188, 734, 600, $thanks, $black, true);
+        $this->fitText($im, $this->fontFor($thanks, true), 15, 188, 722, 600, $thanks, $black, true);
 
         // क्र. / रू. white boxes
         $this->centerText($im, $this->fontFor($receiptNo, true), 22, 183, 357, 792, $receiptNo, $black);
