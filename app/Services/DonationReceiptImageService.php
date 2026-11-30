@@ -24,7 +24,7 @@ class DonationReceiptImageService
             throw new \RuntimeException('Cannot load receipt template.');
         }
 
-        // Solid black so filled values read clearly on cream paper
+        // Solid black — filled values must read clearly on cream paper
         $black = imagecolorallocate($im, 0, 0, 0);
 
         $name = $this->cleanText((string) ($payment->donor_name ?: $payment->user?->name ?: 'दाता'));
@@ -47,16 +47,32 @@ class DonationReceiptImageService
             $thanks = $mobile.' '.mb_substr($address, 0, 36);
         }
 
-        // Baselines sit on dotted lines of donation-receipt-format.jpg (981×1024)
-        $this->fitText($im, $this->fontFor($date, true), 16, 728, 574, 175, $date, $black);
-        $this->fitText($im, $this->fontFor($name, true), 16, 335, 616, 540, $name, $black);
-        $this->fitText($im, $this->fontFor('स्वयं', false), 15, 165, 656, 270, 'स्वयं', $black);
-        $this->fitText($im, $this->fontFor($wordsLine, false), 14, 420, 698, 460, $wordsLine, $black);
-        $this->fitText($im, $this->fontFor($thanks, false), 14, 155, 738, 640, $thanks, $black);
-        $this->fitText($im, $this->fontFor($receiptNo, true), 20, 208, 796, 130, $receiptNo, $black);
-        $this->fitText($im, $this->fontFor($amount, true), 22, 785, 796, 140, $amount, $black);
+        /*
+         | Dotted-line centers from template scan (981×1024):
+         | date≈567  name≈603  by≈641  words≈684  thanks≈727
+         | White boxes: क्र 183–357×770–800 | रू 628–877×770–800
+         */
+        // Latin names/digits need a bit more Y than Devanagari to match printed Hindi labels
+        // दिनांक
+        $this->fitText($im, $this->fontFor($date, true), 17, 712, 574, 170, $date, $black);
 
-        // JPEG softens ink — crush near-black anti-alias pixels in the form area to pure black
+        // मान्यवर श्री — blank after label; size 22 bold = highlight (watch descenders g/y)
+        $this->fitText($im, $this->fontFor($name, true), 22, 328, 612, 535, $name, $black, true);
+
+        // ______ द्वारा मंदिर निर्माण हेतु (clear of temple icon)
+        $this->fitText($im, $this->fontFor('स्वयं', true), 17, 200, 646, 240, 'स्वयं', $black, true);
+
+        // सहयोग राशि शब्दों में
+        $this->fitText($im, $this->fontFor($wordsLine, true), 15, 418, 690, 460, $wordsLine, $black);
+
+        // ______ सधन्यवाद प्राप्त हुई (clear of check icon)
+        $this->fitText($im, $this->fontFor($thanks, true), 15, 188, 734, 600, $thanks, $black);
+
+        // क्र. / रू. white boxes
+        $this->centerText($im, $this->fontFor($receiptNo, true), 22, 183, 357, 792, $receiptNo, $black);
+        $this->centerText($im, $this->fontFor($amount, true), 24, 645, 865, 792, $amount, $black);
+
+        // Soften only near-black glyph edges (skip navy dotted-line art)
         $this->crushInk($im, 70, 530, 920, 820);
 
         $dir = 'receipts/'.$payment->id;
@@ -132,7 +148,6 @@ class DonationReceiptImageService
 
         $path = storage_path('fonts/'.$name);
         if (! is_file($path)) {
-            // Fallback chain
             foreach ([
                 'NotoSansDevanagari-Regular.ttf',
                 'NotoSans-Regular.ttf',
@@ -149,7 +164,7 @@ class DonationReceiptImageService
         return $path;
     }
 
-    private function fitText($im, string $font, float $size, int $x, int $y, int $maxWidth, string $text, int $color): void
+    private function fitText($im, string $font, float $size, int $x, int $y, int $maxWidth, string $text, int $color, bool $highlight = false): void
     {
         $text = trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
         if ($text === '') {
@@ -175,9 +190,43 @@ class DonationReceiptImageService
             $text = mb_substr($text, 0, max(1, mb_strlen($text) - 2)).'...';
         }
 
-        // Double-stroke so ink stays solid black after JPEG
-        imagettftext($im, $use, 0, $x, $y, $color, $font, $text);
-        imagettftext($im, $use, 0, $x + 1, $y, $color, $font, $text);
+        $this->strokeText($im, $use, $x, $y, $color, $font, $text, $highlight);
+    }
+
+    private function centerText($im, string $font, float $size, int $x1, int $x2, int $baseline, string $text, int $color): void
+    {
+        $text = trim($text);
+        if ($text === '') {
+            return;
+        }
+
+        $use = $size;
+        $maxWidth = max(20, $x2 - $x1 - 16);
+        while ($use >= 10) {
+            $box = imagettfbbox($use, 0, $font, $text);
+            $w = abs($box[2] - $box[0]);
+            if ($w <= $maxWidth) {
+                break;
+            }
+            $use -= 0.5;
+        }
+
+        $box = imagettfbbox($use, 0, $font, $text);
+        $w = abs($box[2] - $box[0]);
+        $x = (int) round(($x1 + $x2 - $w) / 2);
+
+        $this->strokeText($im, $use, $x, $baseline, $color, $font, $text, true);
+    }
+
+    /** Multi-stroke so ink stays solid black (and name looks highlighted). */
+    private function strokeText($im, float $size, int $x, int $y, int $color, string $font, string $text, bool $heavy = false): void
+    {
+        imagettftext($im, $size, 0, $x, $y, $color, $font, $text);
+        imagettftext($im, $size, 0, $x + 1, $y, $color, $font, $text);
+        if ($heavy) {
+            imagettftext($im, $size, 0, $x, $y + 1, $color, $font, $text);
+            imagettftext($im, $size, 0, $x + 1, $y + 1, $color, $font, $text);
+        }
     }
 
     /** Force dark gray anti-aliased text pixels to pure black in a region. */
@@ -190,8 +239,8 @@ class DonationReceiptImageService
                 $r = ($c >> 16) & 0xFF;
                 $g = ($c >> 8) & 0xFF;
                 $b = $c & 0xFF;
-                // Only near-neutral dark pixels (skip maroon / gold art)
-                if ($r < 85 && $g < 85 && $b < 95 && abs($r - $g) < 18 && abs($g - $b) < 22) {
+                // Tight threshold — avoid turning navy form-dots into strikethroughs
+                if ($r < 55 && $g < 55 && $b < 55 && abs($r - $g) < 12 && abs($g - $b) < 12) {
                     imagesetpixel($im, $x, $y, $black);
                 }
             }
