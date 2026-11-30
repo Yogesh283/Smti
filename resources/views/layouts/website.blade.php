@@ -64,12 +64,13 @@
                             <a href="{{ url('/projects') }}"><span class="lang-hi">सभी 10 प्रोजेक्ट</span><span class="lang-en">All 10 projects</span></a>
                             <a href="{{ url('/#projects') }}"><span class="lang-hi">होम पर प्रोजेक्ट</span><span class="lang-en">Projects on home</span></a>
                             <a href="{{ url('/donate') }}"><span class="lang-hi">दान करें</span><span class="lang-en">Donate</span></a>
+                            <a href="{{ url('/donors') }}"><span class="lang-hi">दानकर्ताओं की सूची</span><span class="lang-en">Donor list</span></a>
                         </div>
                     </div>
 
                     <a class="{{ request()->is('projects') ? 'is-active' : '' }}" href="{{ url('/projects') }}"><span class="lang-hi">प्रोजेक्ट</span><span class="lang-en">Projects</span></a>
+                    <a class="{{ request()->is('donors') || request()->is('transparency') ? 'is-active' : '' }}" href="{{ url('/donors') }}"><span class="lang-hi">दानकर्ताओं की सूची</span><span class="lang-en">Donor list</span></a>
                     <a class="{{ request()->is('activities') ? 'is-active' : '' }}" href="{{ url('/activities') }}"><span class="lang-hi">एक्टिविटी</span><span class="lang-en">Activities</span></a>
-                    <a class="{{ request()->is('transparency') ? 'is-active' : '' }}" href="{{ url('/transparency') }}"><span class="lang-hi">ट्रांसपेरेंसी</span><span class="lang-en">Transparency</span></a>
                     <a class="{{ request()->is('news') ? 'is-active' : '' }}" href="{{ url('/news') }}"><span class="lang-hi">न्यूज़</span><span class="lang-en">News</span></a>
                     <a class="{{ request()->is('contact') ? 'is-active' : '' }}" href="{{ url('/contact') }}"><span class="lang-hi">कॉन्टैक्ट</span><span class="lang-en">Contact</span></a>
                     <a href="{{ url('/#feedback') }}"><span class="lang-hi">फीडबैक</span><span class="lang-en">Feedback</span></a>

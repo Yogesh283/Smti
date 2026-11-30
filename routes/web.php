@@ -23,6 +23,7 @@ Route::get('/projects', [ProjectPageController::class, 'index']);
 Route::get('/projects/{slug}', [ProjectPageController::class, 'show'])->where('slug', '[A-Za-z0-9\\-]+');
 Route::view('/activities', 'website.activities');
 Route::get('/transparency', [TransparencyController::class, 'index']);
+Route::get('/donors', [TransparencyController::class, 'index']);
 Route::get('/news', [NewsController::class, 'index']);
 Route::view('/contact', 'website.contact');
 Route::view('/info', 'website.info');

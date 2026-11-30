@@ -67,7 +67,7 @@ class PaymentController extends Controller
                 'donor_address' => $data['donor_address'],
                 'donor_photo_path' => $photoPath,
                 'show_mobile_public' => (bool) ($data['show_mobile_public'] ?? false),
-                'show_photo_public' => (bool) ($data['show_photo_public'] ?? false),
+                'show_photo_public' => true,
                 'show_on_donor_list' => true,
                 'type' => 'donation',
                 'source' => 'online',

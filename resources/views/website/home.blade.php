@@ -176,44 +176,6 @@
         </section>
     @endif
 
-    <section class="section" id="honoured-donors">
-        <div class="section-head">
-            <div>
-                <h2>हमारे सम्मानित दानदाता</h2>
-                <p class="muted">रसीद क्रमांक के बढ़ते क्रम में।</p>
-            </div>
-        </div>
-        <div class="panel" style="overflow:auto;">
-            <table class="data-table" style="width:100%;border-collapse:collapse;">
-                <thead>
-                    <tr>
-                        <th style="padding:8px;text-align:left;">क्र.</th>
-                        <th style="padding:8px;text-align:left;">नाम</th>
-                        <th style="padding:8px;text-align:left;">फोटो</th>
-                        <th style="padding:8px;text-align:left;">रसीद</th>
-                        <th style="padding:8px;text-align:left;">राशि</th>
-                        <th style="padding:8px;text-align:left;">मोबाइल</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse (($donors ?? []) as $i => $d)
-                        <tr>
-                            <td style="padding:8px;">{{ $i + 1 }}</td>
-                            <td style="padding:8px;">{{ $d->displayName() }}</td>
-                            <td style="padding:8px;">@if($d->donorPhotoUrl())<img src="{{ $d->donorPhotoUrl() }}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:50%;">@else — @endif</td>
-                            <td style="padding:8px;">{{ $d->receipt_no }}</td>
-                            <td style="padding:8px;">₹ {{ number_format($d->amount) }}</td>
-                            <td style="padding:8px;">{{ $d->publicMobile() }}</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" style="padding:12px;" class="muted">अभी सूची खाली है।</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-            <p style="padding:12px;"><a href="{{ url('/transparency') }}">पूरी पारदर्शिता सूची →</a></p>
-        </div>
-    </section>
-
     <section class="section" id="smriti">
         <div class="section-head">
             <div>

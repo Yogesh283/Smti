@@ -62,7 +62,7 @@
         @error('utr')<p class="form-error">{{ $message }}</p>@enderror
 
         <label class="check-row"><input type="checkbox" name="show_mobile_public" value="1" @checked(old('show_mobile_public'))> <span class="lang-hi">मोबाइल नंबर सार्वजनिक सूची में दिखाएँ</span><span class="lang-en">Show mobile on public donor list</span></label>
-        <label class="check-row"><input type="checkbox" name="show_photo_public" value="1" @checked(old('show_photo_public'))> <span class="lang-hi">फोटो सार्वजनिक सूची में दिखाएँ</span><span class="lang-en">Show photo on public donor list</span></label>
+        <input type="hidden" name="show_photo_public" value="1">
 
         <button class="btn btn-green btn-block" type="submit">
             <span class="lang-hi">UTR जमा करें — अप्रूवल के लिए</span>

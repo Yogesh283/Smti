@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Feedback;
 use App\Models\NewsPost;
-use App\Models\Payment;
 use App\Models\SiteMedia;
 use App\Models\SmritiDonation;
 use App\Services\ProjectCatalog;
@@ -52,14 +51,6 @@ class HomeController extends Controller
         $projects = $catalog->allPublic();
         $running = $catalog->runningForDonate();
 
-        $donors = Payment::query()
-            ->where('status', 'paid')
-            ->where('show_on_donor_list', true)
-            ->whereRaw("receipt_no REGEXP '^[0-9]+$'")
-            ->orderByRaw('CAST(receipt_no AS UNSIGNED) asc')
-            ->limit(40)
-            ->get();
-
         $smriti = SmritiDonation::query()->publicList()->limit(20)->get();
 
         $news = NewsPost::query()
@@ -78,7 +69,6 @@ class HomeController extends Controller
             'homeVideo' => $video,
             'projects' => $projects,
             'runningProjects' => $running,
-            'donors' => $donors,
             'smritiDonations' => $smriti,
             'newsPosts' => $news,
         ]);

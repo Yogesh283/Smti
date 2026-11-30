@@ -103,12 +103,24 @@ class Payment extends Model
             : $this->maskedMobile();
     }
 
-    public function donorPhotoUrl(): ?string
+    public function donorPhotoUrl(bool $requireConsent = false): ?string
     {
-        if (! $this->show_photo_public || ! filled($this->donor_photo_path)) {
+        if (! filled($this->donor_photo_path)) {
             return null;
         }
 
-        return asset('storage/'.$this->donor_photo_path);
+        if ($requireConsent && ! $this->show_photo_public) {
+            return null;
+        }
+
+        $path = str_replace('\\', '/', (string) $this->donor_photo_path);
+        if (str_starts_with($path, 'http')) {
+            return $path;
+        }
+        if (str_starts_with($path, 'storage/')) {
+            return asset($path);
+        }
+
+        return asset('storage/'.$path);
     }
 }

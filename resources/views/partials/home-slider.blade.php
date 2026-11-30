@@ -48,9 +48,9 @@
             'headline_en' => $s->headline_en ?: ($s->headline ?: 'Shri Ram Phoolmali Samaj Kalyan Samiti'),
             'subtitle' => $s->subtitle,
             'subtitle_en' => $s->subtitle_en ?: $s->subtitle,
-            'cta_text' => $s->cta_text ?: 'दान करें',
-            'cta_text_en' => $s->cta_text_en ?: 'Donate',
-            'cta_url' => $s->cta_url ?: url('/donate'),
+            'cta_text' => (filled($s->cta_text) && ! str_contains((string) $s->cta_text, 'सदस्यता')) ? $s->cta_text : 'दान करें',
+            'cta_text_en' => (filled($s->cta_text_en) && ! str_contains(mb_strtolower((string) $s->cta_text_en), 'member')) ? $s->cta_text_en : 'Donate',
+            'cta_url' => (filled($s->cta_url) && ! str_contains((string) $s->cta_url, 'membership')) ? $s->cta_url : url('/donate'),
         ]);
     }
 @endphp
