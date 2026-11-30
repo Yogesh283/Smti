@@ -37,9 +37,9 @@
 
     @guest
         <p class="panel">
-            <span class="lang-hi">फीडबैक देने के लिए लॉगिन करें।</span>
-            <span class="lang-en">Please log in to leave feedback.</span>
-            <a class="btn btn-blue" href="{{ url('/login').'?next='.urlencode('/#feedback') }}"><span class="lang-hi">लॉगिन</span><span class="lang-en">Login</span></a>
+            <span class="lang-hi">फीडबैक अभी संपर्क पेज से भेज सकते हैं।</span>
+            <span class="lang-en">You can reach us via the contact page for feedback.</span>
+            <a class="btn btn-blue" href="{{ url('/contact') }}"><span class="lang-hi">संपर्क</span><span class="lang-en">Contact</span></a>
         </p>
     @else
         @if ($myFeedback ?? null)

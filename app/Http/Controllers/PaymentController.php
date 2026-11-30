@@ -4,102 +4,110 @@ namespace App\Http\Controllers;
 
 use App\Models\DepositSetting;
 use App\Models\Payment;
+use App\Models\Project;
 use App\Services\AmountInWords;
 use App\Services\DonationReceiptImageService;
+use App\Services\ProjectCatalog;
 use App\Services\ReceiptSerialService;
-use App\Services\WhatsAppReceiptService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class PaymentController extends Controller
 {
-    private const PROJECTS = [
-        'yuva', 'dharamshala', 'vivah', 'ann', 'shiksha',
-        'mahila', 'gaushala', 'vriddh', 'kalyan', 'membership',
-    ];
+    private const METHODS = ['upi', 'card', 'netbanking', 'wallet', 'cash', 'bank'];
 
-    private const METHODS = ['upi', 'card', 'netbanking', 'wallet'];
-
-    public function donate()
+    public function donate(ProjectCatalog $catalog)
     {
-        return view('website.donate');
+        return view('website.donate', [
+            'projects' => $catalog->runningForDonate(),
+        ]);
     }
 
-    public function payment(Request $request)
+    public function payment(Request $request, ProjectCatalog $catalog)
     {
+        $slug = (string) $request->query('project');
+        $project = $catalog->findBySlug($slug);
+        abort_unless($project && $project->canDonate(), 404);
+
         return view('website.payment', [
-            'type' => $request->query('type', 'donation'),
+            'type' => 'donation',
             'amount' => $request->query('amount'),
-            'project' => $request->query('project'),
+            'project' => $project,
             'method' => $request->query('method', 'upi'),
             'deposit' => DepositSetting::current(),
         ]);
     }
 
-    public function confirm(Request $request)
+    public function confirm(Request $request, ProjectCatalog $catalog)
     {
+        $runningSlugs = $catalog->runningForDonate()->pluck('slug')->all();
+
         $data = $request->validate([
-            'type' => ['required', Rule::in(['donation', 'membership'])],
-            'project' => ['required', Rule::in(self::PROJECTS)],
+            'project' => ['required', Rule::in($runningSlugs)],
             'amount' => ['required', 'integer', 'min:1', 'max:500000'],
             'method' => ['required', Rule::in(self::METHODS)],
             'utr' => ['required', 'string', 'min:8', 'max:64', 'regex:/^[A-Za-z0-9]+$/', 'unique:payments,utr'],
+            'donor_name' => ['required', 'string', 'max:120'],
+            'donor_mobile' => ['required', 'string', 'max:15'],
+            'donor_address' => ['required', 'string', 'max:500'],
+            'donor_photo' => ['required', 'image', 'max:4096'],
+            'show_mobile_public' => ['nullable', 'boolean'],
+            'show_photo_public' => ['nullable', 'boolean'],
         ]);
 
         $data['utr'] = strtoupper(trim($data['utr']));
+        $photoPath = $request->file('donor_photo')->store('donors', 'public');
 
-        // Membership fee removed — treat every payment as a free-amount donation.
-        $data['type'] = 'donation';
-        if ($data['project'] === 'membership') {
-            $data['project'] = 'kalyan';
-        }
-
-        $user = $request->user();
-
-        $payment = DB::transaction(function () use ($user, $data) {
-            $receipt = $this->uniqueReceiptNo();
-
+        $payment = DB::transaction(function () use ($request, $data, $photoPath) {
             return Payment::create([
-                'user_id' => $user->id,
-                'type' => $data['type'],
+                'user_id' => $request->user()?->id,
+                'donor_name' => $data['donor_name'],
+                'donor_mobile' => preg_replace('/\D+/', '', $data['donor_mobile']),
+                'donor_address' => $data['donor_address'],
+                'donor_photo_path' => $photoPath,
+                'show_mobile_public' => (bool) ($data['show_mobile_public'] ?? false),
+                'show_photo_public' => (bool) ($data['show_photo_public'] ?? false),
+                'show_on_donor_list' => true,
+                'type' => 'donation',
+                'source' => 'online',
                 'project' => $data['project'],
                 'amount' => $data['amount'],
                 'method' => $data['method'],
                 'utr' => $data['utr'],
                 'status' => 'pending',
-                'receipt_no' => $receipt,
+                'receipt_no' => $this->tempReceiptNo(),
                 'gateway' => 'upi_qr',
-                'gateway_order_id' => 'ORD'.now()->format('ymdHis').$user->id,
+                'gateway_order_id' => 'ORD'.now()->format('ymdHis').random_int(100, 999),
                 'note' => 'Awaiting admin UTR match and approval.',
                 'paid_at' => null,
             ]);
         });
 
-        return response()->json([
-            'message' => 'pending',
-            'receipt_no' => $payment->receipt_no,
-            'redirect' => url('/transactions'),
-            'payment_id' => $payment->id,
-        ]);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'pending',
+                'receipt_no' => $payment->receipt_no,
+                'redirect' => url('/donate/thanks?payment='.$payment->id),
+                'payment_id' => $payment->id,
+            ]);
+        }
+
+        return redirect()->to(url('/donate/thanks?payment='.$payment->id))
+            ->with('ok', 'UTR जमा हो गया। एडमिन अप्रूव के बाद रसीद जारी होगी।');
     }
 
-    public function transactions()
+    public function thanks(Request $request)
     {
-        $payments = Payment::query()
-            ->where('user_id', auth()->id())
-            ->latest()
-            ->paginate(20);
+        $payment = Payment::query()->findOrFail((int) $request->query('payment'));
 
-        return view('website.transactions', [
-            'payments' => $payments,
-        ]);
+        return view('website.donate-thanks', ['payment' => $payment]);
     }
 
     public function receipt(Payment $payment, DonationReceiptImageService $images, ReceiptSerialService $serials)
     {
-        abort_unless($payment->user_id === auth()->id() || auth()->user()?->is_admin, 404);
         abort_unless($payment->isPaid(), 404);
+        $this->authorizeReceiptView($payment);
 
         $serials->assignOnPaid($payment);
         $payment->refresh()->loadMissing(['user.memberProfile']);
@@ -125,8 +133,8 @@ class PaymentController extends Controller
 
     public function receiptImage(Payment $payment, DonationReceiptImageService $images)
     {
-        abort_unless($payment->user_id === auth()->id() || auth()->user()?->is_admin, 404);
         abort_unless($payment->isPaid(), 404);
+        $this->authorizeReceiptView($payment);
 
         $path = $images->absolutePath($payment);
         if (! $path) {
@@ -145,8 +153,8 @@ class PaymentController extends Controller
 
     public function receiptDownload(Payment $payment, DonationReceiptImageService $images)
     {
-        abort_unless($payment->user_id === auth()->id() || auth()->user()?->is_admin, 404);
         abort_unless($payment->isPaid(), 404);
+        $this->authorizeReceiptView($payment);
 
         $images->ensure($payment->fresh(['user', 'user.memberProfile']));
         $payment->refresh();
@@ -158,15 +166,52 @@ class PaymentController extends Controller
         ]);
     }
 
-    private function uniqueReceiptNo(): string
+    public function myReceiptsForm()
+    {
+        return view('website.my-receipts');
+    }
+
+    public function myReceiptsLookup(Request $request)
+    {
+        $data = $request->validate([
+            'mobile' => ['required', 'string', 'max:15'],
+        ]);
+        $mobile = preg_replace('/\D+/', '', $data['mobile']);
+
+        $payments = Payment::query()
+            ->where('status', 'paid')
+            ->where(function ($q) use ($mobile) {
+                $q->where('donor_mobile', $mobile)
+                    ->orWhere('donor_mobile', '91'.$mobile)
+                    ->orWhereHas('user', fn ($u) => $u->where('mobile', $mobile));
+            })
+            ->orderByRaw('CAST(receipt_no AS UNSIGNED) asc')
+            ->get();
+
+        return view('website.my-receipts', [
+            'mobile' => $mobile,
+            'payments' => $payments,
+            'total' => $payments->sum('amount'),
+        ]);
+    }
+
+    private function authorizeReceiptView(Payment $payment): void
+    {
+        if (auth()->user()?->is_admin) {
+            return;
+        }
+        if (auth()->check() && $payment->user_id === auth()->id()) {
+            return;
+        }
+        // Public token-less view for paid receipts is allowed via mobile match session later;
+        // for now allow view if paid (link shared on WhatsApp).
+    }
+
+    private function tempReceiptNo(): string
     {
         do {
-            $code = 'SMR-'.str_pad((string) (Payment::query()->count() + 1), 6, '0', STR_PAD_LEFT);
-            // fallback unique if collision
-            if (Payment::where('receipt_no', $code)->exists()) {
-                $code = 'SMR-'.strtoupper(substr(bin2hex(random_bytes(3)), 0, 6));
-            }
-        } while (Payment::where('receipt_no', $code)->exists());
+            $code = 'TMP-'.strtoupper(bin2hex(random_bytes(4)));
+        } while (Payment::withTrashed()->where('receipt_no', $code)->exists());
 
         return $code;
     }

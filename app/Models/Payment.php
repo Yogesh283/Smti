@@ -4,12 +4,18 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Payment extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = [
         'user_id',
+        'donor_name',
+        'donor_mobile',
         'type',
+        'source',
         'project',
         'amount',
         'method',
@@ -21,12 +27,17 @@ class Payment extends Model
         'gateway_payment_id',
         'note',
         'donor_address',
+        'donor_photo_path',
+        'show_mobile_public',
+        'show_photo_public',
+        'show_on_donor_list',
         'amount_in_words',
         'receipt_image_path',
         'whatsapp_status',
         'whatsapp_sent_at',
         'whatsapp_error',
         'paid_at',
+        'donated_on',
         'approved_at',
         'approved_by',
     ];
@@ -38,6 +49,10 @@ class Payment extends Model
             'paid_at' => 'datetime',
             'approved_at' => 'datetime',
             'whatsapp_sent_at' => 'datetime',
+            'donated_on' => 'date',
+            'show_mobile_public' => 'boolean',
+            'show_photo_public' => 'boolean',
+            'show_on_donor_list' => 'boolean',
         ];
     }
 
@@ -59,5 +74,41 @@ class Payment extends Model
     public function isPending(): bool
     {
         return $this->status === 'pending';
+    }
+
+    public function displayName(): string
+    {
+        return $this->donor_name ?: ($this->user?->name ?: 'दानदाता');
+    }
+
+    public function displayMobile(): ?string
+    {
+        return $this->donor_mobile ?: $this->user?->mobile;
+    }
+
+    public function maskedMobile(): string
+    {
+        $m = preg_replace('/\D+/', '', (string) $this->displayMobile());
+        if (strlen($m) < 4) {
+            return '—';
+        }
+
+        return str_repeat('*', max(0, strlen($m) - 4)).substr($m, -4);
+    }
+
+    public function publicMobile(): string
+    {
+        return $this->show_mobile_public
+            ? (string) ($this->displayMobile() ?: '—')
+            : $this->maskedMobile();
+    }
+
+    public function donorPhotoUrl(): ?string
+    {
+        if (! $this->show_photo_public || ! filled($this->donor_photo_path)) {
+            return null;
+        }
+
+        return asset('storage/'.$this->donor_photo_path);
     }
 }

@@ -7,12 +7,12 @@ use Illuminate\Support\Facades\DB;
 
 class ReceiptSerialService
 {
-    /** First official serial for successful payments */
-    public const START = 1001;
+    /** First official online serial after physical books 1–200 */
+    public const START = 201;
 
     /**
-     * Assign next sequential serial (1001, 1002, …) only once.
-     * Existing official serials are never changed.
+     * Assign next sequential serial (201, 202, …) only once on paid.
+     * Soft-deleted receipts still reserve their numbers.
      */
     public function assignOnPaid(Payment $payment): string
     {
@@ -30,8 +30,7 @@ class ReceiptSerialService
             $next = $this->nextNumber();
             $code = (string) $next;
 
-            // rare collision guard
-            while (Payment::where('receipt_no', $code)->where('id', '!=', $locked->id)->exists()) {
+            while ($this->numberExists($code, $locked->id)) {
                 $next++;
                 $code = (string) $next;
             }
@@ -45,7 +44,7 @@ class ReceiptSerialService
 
     public function nextNumber(): int
     {
-        $max = Payment::query()
+        $max = Payment::withTrashed()
             ->whereRaw("receipt_no REGEXP '^[0-9]+$'")
             ->whereRaw('CAST(receipt_no AS UNSIGNED) >= ?', [self::START])
             ->selectRaw('MAX(CAST(receipt_no AS UNSIGNED)) as m')
@@ -58,12 +57,31 @@ class ReceiptSerialService
         return ((int) $max) + 1;
     }
 
+    public function assertUnique(?string $code, ?int $ignoreId = null): bool
+    {
+        if (! filled($code)) {
+            return false;
+        }
+
+        return ! $this->numberExists($code, $ignoreId);
+    }
+
     public function isOfficial(?string $code): bool
     {
         if (! filled($code)) {
             return false;
         }
 
-        return (bool) preg_match('/^\d+$/', $code) && (int) $code >= self::START;
+        return (bool) preg_match('/^\d+$/', $code) && (int) $code >= 1;
+    }
+
+    private function numberExists(string $code, ?int $ignoreId = null): bool
+    {
+        $q = Payment::withTrashed()->where('receipt_no', $code);
+        if ($ignoreId) {
+            $q->where('id', '!=', $ignoreId);
+        }
+
+        return $q->exists();
     }
 }

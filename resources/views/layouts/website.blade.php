@@ -39,8 +39,8 @@
                 </div>
                 <div class="mast-side">
                     <blockquote class="quote-box"><span class="lang-hi">“एकता से संगठन, संगठन से सेवा, सेवा से समाज का उत्थान।”</span><span class="lang-en">“From unity comes organisation, from organisation service, and from service the rise of the community.”</span></blockquote>
-                    <a class="gold-badge lang-hi" href="{{ auth()->check() ? url('/donate') : url('/login').'?next='.urlencode('/donate') }}">दान करें<br>जो चाहें उतना — राशि या वस्तु</a>
-                    <a class="gold-badge lang-en" href="{{ auth()->check() ? url('/donate') : url('/login').'?next='.urlencode('/donate') }}">Donate<br>Any amount or items you wish</a>
+                    <a class="gold-badge lang-hi" href="{{ url('/donate') }}">दान करें<br>जो चाहें उतना — राशि या वस्तु</a>
+                    <a class="gold-badge lang-en" href="{{ url('/donate') }}">Donate<br>Any amount or items you wish</a>
                 </div>
             </div>
         </div>
@@ -61,16 +61,9 @@
                             <span aria-hidden="true">▾</span>
                         </button>
                         <div class="nav-dd-menu" hidden data-nav-dd-menu>
-                            <a href="{{ url('/#services') }}"><span class="lang-hi">सभी सेवाएँ</span><span class="lang-en">All services</span></a>
-                            <a href="{{ url('/#service-vivah') }}"><span class="lang-hi">विवाह</span><span class="lang-en">Marriage</span></a>
-                            <a href="{{ url('/#service-shiksha') }}"><span class="lang-hi">शिक्षा</span><span class="lang-en">Education</span></a>
-                            <a href="{{ url('/#service-dharamshala') }}"><span class="lang-hi">धर्मशाला</span><span class="lang-en">Dharamshala</span></a>
-                            <a href="{{ url('/#service-ann') }}"><span class="lang-hi">अन्न सेवा</span><span class="lang-en">Food service</span></a>
-                            <a href="{{ url('/#service-mahila') }}"><span class="lang-hi">महिला स्वावलंबन</span><span class="lang-en">Women’s self-reliance</span></a>
-                            <a href="{{ url('/#service-gaushala') }}"><span class="lang-hi">गौशाला</span><span class="lang-en">Gaushala</span></a>
-                            <a href="{{ url('/#service-vriddh') }}"><span class="lang-hi">वरिष्ठ सेवा</span><span class="lang-en">Elder care</span></a>
-                            <a href="{{ url('/#service-kalyan') }}"><span class="lang-hi">परिवार सहायता</span><span class="lang-en">Family welfare</span></a>
-                            <a href="{{ url('/projects') }}"><span class="lang-hi">सभी प्रोजेक्ट</span><span class="lang-en">All projects</span></a>
+                            <a href="{{ url('/projects') }}"><span class="lang-hi">सभी 10 प्रोजेक्ट</span><span class="lang-en">All 10 projects</span></a>
+                            <a href="{{ url('/#projects') }}"><span class="lang-hi">होम पर प्रोजेक्ट</span><span class="lang-en">Projects on home</span></a>
+                            <a href="{{ url('/donate') }}"><span class="lang-hi">दान करें</span><span class="lang-en">Donate</span></a>
                         </div>
                     </div>
 
@@ -82,27 +75,9 @@
                     <a href="{{ url('/#feedback') }}"><span class="lang-hi">फीडबैक</span><span class="lang-en">Feedback</span></a>
                     <a class="{{ request()->is('complaint') ? 'is-active' : '' }}" href="{{ url('/complaint') }}"><span class="lang-hi">शिकायत</span><span class="lang-en">Complaint</span></a>
                     <a class="{{ request()->is('info') ? 'is-active' : '' }}" href="{{ url('/info') }}"><span class="lang-hi">इन्फो</span><span class="lang-en">Info</span></a>
-                    <a class="{{ request()->is('donate') ? 'is-active' : '' }}" href="{{ auth()->check() ? url('/donate') : url('/login').'?next='.urlencode('/donate') }}"><span class="lang-hi">दान</span><span class="lang-en">Donate</span></a>
-                    <a class="{{ request()->is('see-more') ? 'is-active' : '' }}" href="{{ url('/see-more') }}"><span class="lang-hi">सी मोर</span><span class="lang-en">See more</span></a>
-                    @guest
-                        <a class="{{ request()->is('login') ? 'is-active' : '' }}" href="{{ url('/login') }}"><span class="lang-hi">लॉगिन</span><span class="lang-en">Login</span></a>
-                        <a class="{{ request()->is('register') ? 'is-active' : '' }}" href="{{ url('/register') }}"><span class="lang-hi">रजिस्टर</span><span class="lang-en">Register</span></a>
-                    @else
-                        <a class="{{ request()->is('transactions') ? 'is-active' : '' }}" href="{{ url('/transactions') }}"><span class="lang-hi">ट्रांजैक्शन</span><span class="lang-en">Transactions</span></a>
-                        <a class="nav-profile-link {{ request()->is('profile') ? 'is-active' : '' }}" href="{{ url('/profile') }}">
-                            @php $navPhoto = auth()->user()->memberProfile?->photoUrl(); @endphp
-                            @if ($navPhoto)
-                                <img class="nav-avatar" src="{{ $navPhoto }}" alt="">
-                            @else
-                                <span class="nav-avatar nav-avatar-fallback">{{ mb_substr(auth()->user()->name, 0, 1) }}</span>
-                            @endif
-                            <span class="lang-hi">प्रोफाइल</span><span class="lang-en">Profile</span>
-                        </a>
-                        <form class="nav-logout-form" method="POST" action="{{ url('/logout') }}">
-                            @csrf
-                            <button class="nav-logout-btn" type="submit"><span class="lang-hi">लॉगआउट</span><span class="lang-en">Logout</span></button>
-                        </form>
-                    @endguest
+                    <a class="{{ request()->is('donate') ? 'is-active' : '' }}" href="{{ url('/donate') }}"><span class="lang-hi">दान</span><span class="lang-en">Donate</span></a>
+                    <a class="{{ request()->is('my-receipts') ? 'is-active' : '' }}" href="{{ url('/my-receipts') }}"><span class="lang-hi">मेरी रसीदें</span><span class="lang-en">My receipts</span></a>
+                    <a class="{{ request()->is('see-more') ? 'is-active' : '' }}" href="{{ url('/see-more') }}"><span class="lang-hi">⋮</span><span class="lang-en">More</span></a>
                 </nav>
                 <div class="nav-cta">
                     @include('partials.lang-switch')
@@ -130,7 +105,7 @@
                     <a href="mailto:shriramkalyansamiti@gmail.com">shriramkalyansamiti@gmail.com</a>
                 </p>
                 <p class="fine"><span class="lang-hi">एकता हमारी शक्ति है। सेवा हमारा संकल्प है। समाज का विकास हमारा उद्देश्य है।</span><span class="lang-en">Unity is our strength. Service is our resolve. The community’s progress is our purpose.</span></p>
-                <p class="fine"><span class="lang-hi">सभी परियोजनाएँ अभी तैयारी में हैं। दान तभी खुलेगा, जब कोई प्रोजेक्ट आधिकारिक रूप से चालू घोषित हो।</span><span class="lang-en">All projects are still in preparation. Donations will open only when a project is officially declared live.</span></p>
+                <p class="fine"><span class="lang-hi">Running प्रोजेक्ट पर दान खुला है। रसीद क्रमांक 201 से जारी होते हैं।</span><span class="lang-en">Donate is open on Running projects. Receipt numbers start from 201.</span></p>
             </div>
         </div>
     </footer>

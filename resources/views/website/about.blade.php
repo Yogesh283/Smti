@@ -15,7 +15,7 @@
     </div>
     <section class="panel" style="margin-top: 16px;">
         <h2><span class="lang-hi">यह मंच अभी क्या करता है?</span><span class="lang-en">What does this platform do right now?</span></h2>
-        <p><span class="lang-hi">लॉगिन, रजिस्टर, दान और रसीद अब डेटाबेस में सेव होती है। आप राशि या वस्तु — जो चाहें सहयोग कर सकते हैं।</span><span class="lang-en">Login, register, donations and receipts are saved in the database. You may contribute money or items as you wish.</span></p>
+        <p><span class="lang-hi">दान और रसीद डेटाबेस में सुरक्षित रहती है। आप राशि या वस्तु — जो चाहें सहयोग कर सकते हैं। सदस्यता जरूरी नहीं।</span><span class="lang-en">Donations and receipts are saved in the database. You may contribute money or items as you wish. Membership is not required.</span></p>
         <a class="btn btn-gold" href="{{ url('/donate') }}"><span class="lang-hi">दान करें</span><span class="lang-en">Donate</span></a>
     </section>
 @endsection

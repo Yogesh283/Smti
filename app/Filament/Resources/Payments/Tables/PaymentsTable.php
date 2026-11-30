@@ -33,19 +33,23 @@ class PaymentsTable
                     ->searchable()
                     ->copyable()
                     ->placeholder('—'),
-                TextColumn::make('user.name')
-                    ->label('Member')
+                TextColumn::make('donor_name')
+                    ->label('Donor')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('user.mobile')
+                TextColumn::make('donor_mobile')
                     ->label('Mobile')
+                    ->searchable()
                     ->toggleable(),
-                TextColumn::make('type')
+                TextColumn::make('source')
                     ->badge()
-                    ->searchable(),
+                    ->toggleable(),
                 TextColumn::make('project')
                     ->toggleable()
                     ->searchable(),
+                TextColumn::make('whatsapp_status')
+                    ->label('WhatsApp')
+                    ->toggleable(),
                 TextColumn::make('amount')
                     ->money('INR')
                     ->sortable(),
@@ -73,10 +77,10 @@ class PaymentsTable
                         'failed' => 'Failed',
                     ])
                     ->default('pending'),
-                SelectFilter::make('type')
+                SelectFilter::make('source')
                     ->options([
-                        'membership' => 'Membership',
-                        'donation' => 'Donation',
+                        'online' => 'Online',
+                        'physical' => 'Physical',
                     ]),
                 SelectFilter::make('today')
                     ->label('Date')
@@ -98,11 +102,12 @@ class PaymentsTable
                     ->icon('heroicon-o-check-circle')
                     ->requiresConfirmation()
                     ->modalHeading('Approve this UTR payment?')
-                    ->modalDescription(fn (Payment $record): string => 'UTR: '.($record->utr ?: '—').' · ₹'.$record->amount.' · '.$record->user?->name)
+                    ->modalDescription(fn (Payment $record): string => 'UTR: '.($record->utr ?: '—').' · ₹'.$record->amount.' · '.$record->displayName())
                     ->visible(fn (Payment $record): bool => $record->status === 'pending')
                     ->action(function (Payment $record): void {
                         $record->status = 'paid';
                         $record->paid_at = now();
+                        $record->donated_on = $record->donated_on ?: now()->toDateString();
                         $record->approved_at = now();
                         $record->approved_by = auth()->id();
                         $record->note = 'Approved after UTR match by admin.';
@@ -118,12 +123,21 @@ class PaymentsTable
                             report($e);
                         }
 
-                        if ($record->user) {
-                            app(WhatsAppReceiptService::class)->sendPaymentReceipt($record->user, $record->fresh());
-                        }
+                        app(WhatsAppReceiptService::class)->sendPaymentReceipt($record->user, $record->fresh());
 
                         Notification::make()
-                            ->title('Payment approved')
+                            ->title('Payment approved · receipt '.$record->receipt_no)
+                            ->success()
+                            ->send();
+                    }),
+                Action::make('resendWhatsApp')
+                    ->label('Resend WhatsApp')
+                    ->icon('heroicon-o-chat-bubble-left-right')
+                    ->visible(fn (Payment $record): bool => $record->isPaid())
+                    ->action(function (Payment $record): void {
+                        $result = app(WhatsAppReceiptService::class)->sendPaymentReceipt($record->user, $record);
+                        Notification::make()
+                            ->title('WhatsApp: '.($result['status'] ?? 'done'))
                             ->success()
                             ->send();
                     }),

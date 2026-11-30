@@ -28,8 +28,8 @@
                         <a href="{{ url('/profile') }}"><span class="lang-hi">केवाईसी प्रोफाइल</span><span class="lang-en">KYC profile</span></a>
                     @endauth
                     @guest
-                        <a href="{{ url('/login') }}"><span class="lang-hi">लॉगिन</span><span class="lang-en">Login</span></a>
-                        <a href="{{ url('/register') }}"><span class="lang-hi">रजिस्टर</span><span class="lang-en">Register</span></a>
+                        <a href="{{ url('/donate') }}"><span class="lang-hi">दान</span><span class="lang-en">Donate</span></a>
+                        <a href="{{ url('/my-receipts') }}"><span class="lang-hi">रसीदें</span><span class="lang-en">Receipts</span></a>
                     @else
                         <form method="POST" action="{{ url('/logout') }}">
                             @csrf

@@ -118,7 +118,7 @@
         <div class="trust-grid">
             <article class="trust"><h3>जनकल्याण</h3><p>काम शिक्षा, सामाजिक सहायता, सेवा, कौशल और सामुदायिक सुविधाओं पर केंद्रित रहेगा।</p></article>
             <article class="trust"><h3>गैर-लाभकारी उद्देश्य</h3><p>आय और संसाधन वैध उद्देश्यों के लिए इस्तेमाल होंगे। इन्हें निजी लाभ बाँटने का साधन नहीं बनाया जाएगा, सिवाय कानून में अनुमत भुगतान के।</p></article>
-            <article class="trust"><h3>पारदर्शिता</h3><p>सदस्यता, दान, खर्च, रसीद और परियोजना-वार लेखों का रिकॉर्ड रखा जाएगा। लेखांकन और ऑडिट लागू नियमों के अनुसार होंगे।</p></article>
+            <article class="trust"><h3>पारदर्शिता</h3><p>दान, खर्च, रसीद और परियोजना-वार लेखों का रिकॉर्ड रखा जाएगा। लेखांकन और ऑडिट लागू नियमों के अनुसार होंगे।</p></article>
             <article class="trust"><h3>कानून के अनुरूप</h3><p>संचालन पंजीकृत डीड, लागू कानून और जरूरी अनुमतियों के अनुसार होगा। कोई सुविधा वेबसाइट पर चालू तभी लिखी जाएगी, जब वह सच में शुरू हो चुकी हो।</p></article>
         </div>
     </section>
@@ -142,120 +142,125 @@
     <section class="section" id="projects">
         <div class="section-head">
             <div>
-                <h2>हमारे प्रोजेक्ट</h2>
-                <p class="muted">हर कार्ड में तीन बातें हैं: उद्देश्य क्या है, यह जरूरत क्यों है, और समाज को क्या लाभ होगा। अभी सभी परियोजनाएँ तैयारी में हैं। दान का बटन तभी खुलेगा, जब कोई प्रोजेक्ट आधिकारिक रूप से चालू हो।</p>
+                <h2>हमारे 10 प्रोजेक्ट</h2>
+                <p class="muted">क्रम और स्थिति एडमिन नियंत्रित करता है। विवरण और दान बटन केवल Running प्रोजेक्ट पर दिखते हैं।</p>
             </div>
         </div>
-        <div class="project-grid projects-grid">
-            <article class="project-card" id="membership">
-                <div class="project-shot"><img src="{{ asset('images/services/membership.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/membership.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#c8880b">1</span><div><h3>सहयोग एवं दान</h3><p class="lead">जो चाहें उतना दें</p></div></div>
-                <p><span class="badge">खुला</span></p>
-                <p><strong>उद्देश्य:</strong> समाज के सेवा कार्यों के लिए राशि या वस्तु का सहयोग प्राप्त करना।</p>
-                <p><strong>क्यों जरूरी:</strong> हर परिवार अपनी क्षमता के अनुसार सहयोग दे सके — तयशुदा शुल्क के बिना।</p>
-                <details class="more"><summary>विस्तार से जानें</summary>
-                    <p>आप कोई भी राशि दान कर सकते हैं। सफल भुगतान पर रसीद मिलेगी।</p>
-                    <p>वस्तु दान भी दे सकते हैं — तेल, घी, सरसों, सीमेंट, बजरी, अनाज, कपड़े आदि। सूची एडमिन तक पहुँचेगी।</p>
-                    <p><a class="btn btn-gold" href="{{ url('/donate') }}">दान पेज खोलें</a></p>
-                </details>
-            </article>
-            <article class="project-card" id="vivah">
-                <div class="project-shot"><img src="{{ asset('images/services/vivah.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/vivah.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#e03131">2</span><div><h3>101 जोड़ों का सामूहिक विवाह</h3><p class="lead">सम्मान और संबल</p></div></div>
-                <p><span class="badge">तैयारी में</span></p>
-                <p><strong>उद्देश्य:</strong> विवाह आयोजन को व्यवस्थित करना और पात्र जरूरतमंद परिवारों को सहयोग देना।</p>
-                <p><strong>क्यों जरूरी:</strong> विवाह में परिवारों पर आर्थिक और सामाजिक दबाव पड़ सकता है। साझा आयोजन से सादगी और गरिमा दोनों संभव होते हैं।</p>
-                <details class="more"><summary>विस्तार से जानें</summary>
-                    <ul class="check"><li>आयोजन में सहयोग</li><li>आपसी सहभागिता</li><li>सादगीपूर्ण विवाह को बढ़ावा</li><li>पात्र जोड़ों को संसाधन के अनुसार सहायता</li></ul>
-                    <p>तिथि, पात्रता और सहायता की घोषणा तैयारी पूरी होने पर होगी।</p>
-                </details>
-            </article>
-            <article class="project-card" id="dharamshala">
-                <div class="project-shot"><img src="{{ asset('images/services/dharamshala.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/dharamshala.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#0b3f91">3</span><div><h3>समाज की अपनी धर्मशाला</h3><p class="lead">सामुदायिक स्थान</p></div></div>
-                <p><span class="badge">तैयारी में</span></p>
-                <p><strong>उद्देश्य:</strong> ऐसा सामुदायिक स्थान जहाँ बैठक, सामाजिक कार्यक्रम और उपयुक्त गतिविधियाँ हो सकें।</p>
-                <p><strong>क्यों जरूरी:</strong> कई बार परिवारों को कार्यक्रम के लिए जगह नहीं मिलती। एक व्यवस्थित भवन यह कमी पूरी कर सकता है।</p>
-                <details class="more"><summary>विस्तार से जानें</summary>
-                    <ul class="check"><li>बैठक और सम्मेलन</li><li>सामूहिक विवाह और अन्य आयोजन</li><li>कामों के समन्वय का केंद्र</li><li>आने वाली पीढ़ियों के लिए सामुदायिक संपत्ति</li></ul>
-                    <p>योजना भूमि, संसाधन और जरूरी अनुमति के अनुसार चरणबद्ध होगी। भवन बन चुका है, ऐसा दावा नहीं किया जा रहा।</p>
-                </details>
-            </article>
-            <article class="project-card" id="ann">
-                <div class="project-shot"><img src="{{ asset('images/services/ann.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/ann.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#15803d">4</span><div><h3>दैनिक लंगर एवं अन्न सेवा</h3><p class="lead">भोजन और सम्मान</p></div></div>
-                <p><span class="badge">तैयारी में</span></p>
-                <p><strong>उद्देश्य:</strong> जरूरतमंद लोगों के लिए नियमित अन्न सेवा की व्यवस्था विकसित करना।</p>
-                <p><strong>क्यों जरूरी:</strong> भोजन बुनियादी जरूरत है। कठिनाई या आपात स्थिति में भोजन की सहायता चाहिए हो सकती है।</p>
-                <details class="more"><summary>विस्तार से जानें</summary>
-                    <ul class="check"><li>जरूरतमंदों को भोजन सहायता</li><li>स्वयंसेवकों को सेवा का अवसर</li><li>संसाधन मिलने पर नियमित भोजन सेवा</li></ul>
-                    <p>सेवा स्थान, स्वच्छता, खाद्य सुरक्षा और स्वयंसेवकों की व्यवस्था के बाद शुरू होगी।</p>
-                </details>
-            </article>
-            <article class="project-card" id="shiksha">
-                <div class="project-shot"><img src="{{ asset('images/services/shiksha.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/shiksha.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#7c3aed">5</span><div><h3>शिक्षा एवं छात्रवृत्ति</h3><p class="lead">पढ़ाई जारी रहे</p></div></div>
-                <p><span class="badge">तैयारी में</span></p>
-                <p><strong>उद्देश्य:</strong> विद्यार्थियों को पढ़ाई जारी रखने, सामग्री पाने और आगे की शिक्षा से जुड़ने में सहायता।</p>
-                <p><strong>क्यों जरूरी:</strong> पैसे या साधन की कमी से कई विद्यार्थियों की पढ़ाई रुकने लगती है। समय पर सहयोग मायने रखता है।</p>
-                <details class="more"><summary>विस्तार से जानें</summary>
-                    <ul class="check"><li>पात्र विद्यार्थियों के लिए छात्रवृत्ति या शैक्षणिक सहायता</li><li>किताबें और स्टेशनरी</li><li>करियर मार्गदर्शन</li><li>शिक्षा के प्रति जागरूकता</li></ul>
-                    <p>सहायता पारदर्शी पात्रता और उपलब्ध संसाधन के आधार पर होगी। अभी कोई छात्रवृत्ति बाँटी गई हो, ऐसा नहीं कहा जा रहा।</p>
-                </details>
-            </article>
-            <article class="project-card" id="mahila">
-                <div class="project-shot"><img src="{{ asset('images/services/mahila.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/mahila.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#db2777">6</span><div><h3>महिला स्वावलंबन एवं कौशल</h3><p class="lead">कौशल और अवसर</p></div></div>
-                <p><span class="badge">तैयारी में</span></p>
-                <p><strong>उद्देश्य:</strong> महिलाओं को प्रशिक्षण, स्वरोजगार की जानकारी और आत्मनिर्भरता की दिशा देना।</p>
-                <p><strong>क्यों जरूरी:</strong> कौशल और मौका मिलने पर महिलाएँ अपनी क्षमता के अनुसार आर्थिक काम में भाग ले सकती हैं।</p>
-                <details class="more"><summary>विस्तार से जानें</summary>
-                    <ul class="check"><li>सिलाई, हस्तकला या डिजिटल कौशल</li><li>स्वरोजगार की जानकारी</li><li>आत्मविश्वास और निर्णय</li><li>उपलब्ध योजनाओं से जुड़ाव</li></ul>
-                </details>
-            </article>
-            <article class="project-card" id="gaushala">
-                <div class="project-shot"><img src="{{ asset('images/services/gaushala.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/gaushala.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#0891b2">7</span><div><h3>गौशाला एवं पशु सेवा</h3><p class="lead">देखभाल और करुणा</p></div></div>
-                <p><span class="badge">तैयारी में</span></p>
-                <p><strong>उद्देश्य:</strong> देखभाल की जरूरत वाले पशुओं के संरक्षण और कल्याण के लिए प्रयास।</p>
-                <p><strong>क्यों जरूरी:</strong> पशुओं को चारा, पानी, आश्रय और समय पर इलाज चाहिए।</p>
-                <details class="more"><summary>विस्तार से जानें</summary>
-                    <ul class="check"><li>निराश्रित पशुओं की देखभाल में सहयोग</li><li>चारा, पानी और चिकित्सा का अवसर</li><li>जिम्मेदार देखभाल की जागरूकता</li><li>स्वयंसेवकों की भागीदारी</li></ul>
-                    <p>यह काम विशेषज्ञ सहायता, संसाधन और जरूरी अनुमति के साथ आगे बढ़ेगा।</p>
-                </details>
-            </article>
-            <article class="project-card" id="vriddh">
-                <div class="project-shot"><img src="{{ asset('images/services/vriddh.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/vriddh.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#b45309">8</span><div><h3>वृद्धाश्रम एवं वरिष्ठ सेवा</h3><p class="lead">सम्मान और अपनापन</p></div></div>
-                <p><span class="badge">तैयारी में</span></p>
-                <p><strong>उद्देश्य:</strong> वरिष्ठ नागरिकों के लिए सहायता, देखभाल और सम्मानजनक जीवन की दिशा में काम।</p>
-                <p><strong>क्यों जरूरी:</strong> कुछ बुजुर्ग अकेलेपन, आर्थिक कमी या रोज की जरूरतों में कठिनाई झेलते हैं।</p>
-                <details class="more"><summary>विस्तार से जानें</summary>
-                    <ul class="check"><li>जरूरतमंद वरिष्ठों तक सहायता</li><li>भोजन और स्वास्थ्य संबंधी मार्गदर्शन</li><li>सामाजिक सहभागिता</li></ul>
-                    <p>पहले जरूरत की पहचान होगी। वृद्धाश्रम की स्थापना संसाधन और अनुमति के बाद ही होगी।</p>
-                </details>
-            </article>
-            <article class="project-card" id="kalyan">
-                <div class="project-shot"><img src="{{ asset('images/services/kalyan.svg') }}" alt="" loading="lazy"><img class="project-shot-photo" src="{{ asset('images/services/kalyan.jpg') }}" alt="" loading="lazy"></div>
-                <div class="project-top"><span class="num" style="background:#4f46e5">9</span><div><h3>समाज कल्याण एवं परिवार सहायता</h3><p class="lead">कठिन समय में साथ</p></div></div>
-                <p><span class="badge">तैयारी में</span></p>
-                <p><strong>उद्देश्य:</strong> कठिनाई में पात्र परिवारों और व्यक्तियों तक उचित सहायता पहुँचाना।</p>
-                <p><strong>क्यों जरूरी:</strong> बीमारी, आपदा या आजीविका रुकने पर परिवार को कुछ समय की सहायता चाहिए हो सकती है।</p>
-                <details class="more"><summary>विस्तार से जानें</summary>
-                    <ul class="check"><li>पात्र परिवारों को स्वीकृत सहायता</li><li>सरकारी योजनाओं की जानकारी</li><li>आपात में संगठित सहयोग</li></ul>
-                    <p>सहायता जरूरत के आकलन, संसाधन और पारदर्शी प्रक्रिया पर होगी।</p>
-                </details>
-            </article>
+        @include('partials.projects', ['projects' => $projects, 'style' => 'cards'])
+    </section>
+
+    @if (($runningProjects ?? collect())->isNotEmpty())
+        <section class="section" id="running-project">
+            <div class="section-head">
+                <div>
+                    <h2>वर्तमान Running प्रोजेक्ट</h2>
+                    <p class="muted">अभी सहयोग के लिए खुला।</p>
+                </div>
+            </div>
+            @foreach ($runningProjects as $rp)
+                <article class="service-now-card" style="margin-bottom:16px;">
+                    <div class="service-now-media">
+                        @if ($rp->imageUrl())
+                            <img src="{{ $rp->imageUrl() }}" alt="{{ $rp->title_hi }}" loading="lazy">
+                        @endif
+                        <span class="service-now-badge">Running</span>
+                    </div>
+                    <div class="service-now-body">
+                        <h3>{{ $rp->title_hi }}</h3>
+                        <p>{{ $rp->summary_hi }}</p>
+                        @if ($rp->progress_hi)<p>{{ $rp->progress_hi }}</p>@endif
+                        <a class="btn btn-gold" href="{{ url('/donate') }}">सहयोग करें (Donate Now)</a>
+                    </div>
+                </article>
+            @endforeach
+        </section>
+    @endif
+
+    <section class="section" id="honoured-donors">
+        <div class="section-head">
+            <div>
+                <h2>हमारे सम्मानित दानदाता</h2>
+                <p class="muted">रसीद क्रमांक के बढ़ते क्रम में।</p>
+            </div>
+        </div>
+        <div class="panel" style="overflow:auto;">
+            <table class="data-table" style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding:8px;text-align:left;">क्र.</th>
+                        <th style="padding:8px;text-align:left;">नाम</th>
+                        <th style="padding:8px;text-align:left;">फोटो</th>
+                        <th style="padding:8px;text-align:left;">रसीद</th>
+                        <th style="padding:8px;text-align:left;">राशि</th>
+                        <th style="padding:8px;text-align:left;">मोबाइल</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse (($donors ?? []) as $i => $d)
+                        <tr>
+                            <td style="padding:8px;">{{ $i + 1 }}</td>
+                            <td style="padding:8px;">{{ $d->displayName() }}</td>
+                            <td style="padding:8px;">@if($d->donorPhotoUrl())<img src="{{ $d->donorPhotoUrl() }}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:50%;">@else — @endif</td>
+                            <td style="padding:8px;">{{ $d->receipt_no }}</td>
+                            <td style="padding:8px;">₹ {{ number_format($d->amount) }}</td>
+                            <td style="padding:8px;">{{ $d->publicMobile() }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" style="padding:12px;" class="muted">अभी सूची खाली है।</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <p style="padding:12px;"><a href="{{ url('/transparency') }}">पूरी पारदर्शिता सूची →</a></p>
         </div>
     </section>
 
+    <section class="section" id="smriti">
+        <div class="section-head">
+            <div>
+                <h2>पुण्य स्मृति में समर्पित सहयोग</h2>
+                <p class="muted">सामान्य दान सूची से अलग सम्मान।</p>
+            </div>
+        </div>
+        <div class="stack">
+            @forelse (($smritiDonations ?? []) as $s)
+                <article class="panel">
+                    <h3>स्व. {{ $s->departed_name }} की पुण्य स्मृति में</h3>
+                    <p>{{ $s->donor_name }} द्वारा सहयोग समर्पित।</p>
+                    @if ($s->kind === 'cash')
+                        <p>राशि: ₹ {{ number_format((int) $s->amount) }}</p>
+                    @else
+                        <p>वस्तु: {{ $s->item_name }} — {{ $s->item_detail }}</p>
+                    @endif
+                    @if ($s->receipt_no)<p>रसीद: {{ $s->receipt_no }}</p>@endif
+                    @if ($s->donated_on)<p class="fine">{{ $s->donated_on->format('d-m-Y') }}</p>@endif
+                </article>
+            @empty
+                <p class="muted">अभी स्मृति सहयोग की प्रविष्टि नहीं है।</p>
+            @endforelse
+        </div>
+    </section>
+
+    <section class="section" id="home-news">
+        <div class="section-head"><div><h2>समाचार</h2><p class="muted">एडमिन द्वारा प्रकाशित।</p></div></div>
+        <div class="stack">
+            @forelse (($newsPosts ?? []) as $post)
+                <article class="news-card">
+                    <h3>{{ $post->title_hi }}</h3>
+                    <p>{{ \Illuminate\Support\Str::limit($post->body_hi, 180) }}</p>
+                </article>
+            @empty
+                <p class="muted">अभी कोई समाचार नहीं।</p>
+            @endforelse
+            <p><a class="btn btn-line" href="{{ url('/news') }}">सभी समाचार</a></p>
+        </div>
+    </section>
     <section class="section" id="method">
         <div class="section-head"><h2>हम कैसे काम करेंगे</h2></div>
         <ol class="steps">
-            <li class="step"><span>1</span><h3>सदस्यता और संगठन</h3><p>इच्छुक लोगों को जोड़ना, सुझाव लेना और सेवा में भागीदारी का रास्ता बनाना।</p></li>
+            <li class="step"><span>1</span><h3>संगठन</h3><p>इच्छुक लोगों को जोड़ना, सुझाव लेना और सेवा में भागीदारी का रास्ता बनाना।</p></li>
             <li class="step"><span>2</span><h3>जरूरत और योजना</h3><p>हर प्रोजेक्ट के लिए काम, जिम्मेदारी, पात्रता और संसाधन तय करना।</p></li>
-            <li class="step"><span>3</span><h3>आधिकारिक शुरुआत</h3><p>अनुमति, संसाधन और तैयारी पूरी होने पर ही प्रोजेक्ट चालू करना।</p></li>
-            <li class="step"><span>4</span><h3>हिसाब</h3><p>सदस्यता शुल्क और दान का अलग रिकॉर्ड, रसीद और खर्च के कागज।</p></li>
+            <li class="step"><span>3</span><h3>आधिकारिक शुरुआत</h3><p>अनुमति, संसाधन और तैयारी पूरी होने पर ही प्रोजेक्ट Running करना।</p></li>
+            <li class="step"><span>4</span><h3>हिसाब</h3><p>दान और रसीद का मास्टर रिकॉर्ड, प्रोजेक्ट-वार लेखे।</p></li>
             <li class="step"><span>5</span><h3>समीक्षा</h3><p>प्रगति और जरूरत देखकर सेवा की गुणवत्ता सुधारना।</p></li>
         </ol>
     </section>
@@ -330,3 +335,4 @@
         @include('partials.feedback')
     </div>
 @endsection
+

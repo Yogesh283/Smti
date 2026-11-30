@@ -4,11 +4,20 @@
 
 @section('content')
     <div class="page-hero">
-        <h1><span class="lang-hi">UPI से जमा करें</span><span class="lang-en">Deposit via UPI</span></h1>
-        <p class="muted"><span class="lang-hi">QR स्कैन करके भुगतान करें, फिर UTR नंबर डालें। एडमिन मैच करके अप्रूव करेगा — उसके बाद ट्रांजैक्शन दिखेगी।</span><span class="lang-en">Scan the QR, pay, then enter the UTR. Admin will match and approve — then the transaction will show as paid.</span></p>
+        <h1><span class="lang-hi">दान जमा करें</span><span class="lang-en">Submit donation</span></h1>
+        <p class="muted"><span class="lang-hi">QR से भुगतान करें, अपनी जानकारी भरें, फोटो अपलोड करें और UTR डालें। एडमिन अप्रूव के बाद आधिकारिक रसीद (201 से) जारी होगी।</span><span class="lang-en">Pay via QR, fill your details, upload photo and UTR. Official receipt (from 201) is issued after admin approval.</span></p>
     </div>
-    <div class="panel stack deposit-panel" style="max-width: 720px;">
-        <p class="summary" data-pay-summary></p>
+
+    <form class="panel stack deposit-panel" style="max-width: 720px;" method="POST" action="{{ url('/payments/confirm') }}" enctype="multipart/form-data">
+        @csrf
+        <input type="hidden" name="project" value="{{ $project->slug }}">
+        <input type="hidden" name="method" value="upi">
+
+        <p class="summary">
+            <strong class="lang-hi">{{ $project->title_hi }}</strong>
+            <strong class="lang-en">{{ $project->title_en }}</strong>
+            · Running
+        </p>
 
         <div class="deposit-qr-box">
             <img class="deposit-qr" src="{{ $deposit->qrUrl() }}" alt="UPI QR">
@@ -17,34 +26,48 @@
                     <p><strong>{{ $deposit->account_name }}</strong></p>
                 @endif
                 @if ($deposit->upi_id)
-                    <p><span class="lang-hi">UPI ID:</span><span class="lang-en">UPI ID:</span> <code>{{ $deposit->upi_id }}</code></p>
+                    <p>UPI ID: <code>{{ $deposit->upi_id }}</code></p>
                 @endif
-                @if ($deposit->note)
-                    <p class="muted">{{ $deposit->note }}</p>
-                @endif
-                <p class="muted"><span class="lang-hi">QR एडमिन पैनल से कभी भी बदला जा सकता है।</span><span class="lang-en">QR can be changed anytime from the admin panel.</span></p>
             </div>
         </div>
 
-        <div class="methods">
-            <button class="pay-method is-selected" type="button" data-method="upi">UPI<small><span class="lang-hi">QR स्कैन / UPI ऐप</span><span class="lang-en">QR scan / UPI app</span></small></button>
-        </div>
-
-        <label class="field"><span class="lang-hi">राशि</span><span class="lang-en">Amount</span>
-            <input data-amount-input inputmode="numeric" value="{{ request('amount') ?: '501' }}">
+        <label class="field"><span class="lang-hi">पूरा नाम</span><span class="lang-en">Full name</span>
+            <input name="donor_name" required maxlength="120" value="{{ old('donor_name') }}">
         </label>
+        @error('donor_name')<p class="form-error">{{ $message }}</p>@enderror
 
-        <label class="field">
-            <span class="lang-hi">UTR / Transaction ID</span><span class="lang-en">UTR / Transaction ID</span>
-            <input data-utr-input name="utr" required minlength="8" maxlength="64" autocomplete="off" data-ph-hi="भुगतान के बाद UTR लिखें" data-ph-en="Enter UTR after payment" placeholder="e.g. 123456789012">
-            <small class="muted"><span class="lang-hi">UPI ऐप की सक्सेस स्क्रीन पर UTR दिखता है।</span><span class="lang-en">UTR appears on the UPI success screen.</span></small>
+        <label class="field"><span class="lang-hi">मोबाइल</span><span class="lang-en">Mobile</span>
+            <input name="donor_mobile" required maxlength="15" inputmode="tel" value="{{ old('donor_mobile') }}">
         </label>
+        @error('donor_mobile')<p class="form-error">{{ $message }}</p>@enderror
 
-        <p class="form-error" data-utr-error hidden></p>
+        <label class="field"><span class="lang-hi">पूरा पता</span><span class="lang-en">Full address</span>
+            <textarea name="donor_address" rows="3" required maxlength="500">{{ old('donor_address') }}</textarea>
+        </label>
+        @error('donor_address')<p class="form-error">{{ $message }}</p>@enderror
 
-        <a class="btn btn-green btn-block" href="#" data-go data-pay-confirm>
-            <span class="lang-hi">UTR जमा करें — अप्रूवल के लिए</span><span class="lang-en">Submit UTR for approval</span>
-        </a>
-        <a class="btn btn-line btn-block" href="{{ url('/transactions') }}"><span class="lang-hi">मेरी ट्रांजैक्शन देखें</span><span class="lang-en">My transactions</span></a>
-    </div>
+        <label class="field"><span class="lang-hi">दानदाता फोटो (अनिवार्य)</span><span class="lang-en">Donor photo (required)</span>
+            <input type="file" name="donor_photo" accept="image/*" required>
+        </label>
+        @error('donor_photo')<p class="form-error">{{ $message }}</p>@enderror
+
+        <label class="field"><span class="lang-hi">दान राशि (₹)</span><span class="lang-en">Amount (₹)</span>
+            <input name="amount" inputmode="numeric" required value="{{ old('amount', request('amount') ?: '501') }}">
+        </label>
+        @error('amount')<p class="form-error">{{ $message }}</p>@enderror
+
+        <label class="field"><span class="lang-hi">UTR / Transaction ID</span><span class="lang-en">UTR / Transaction ID</span>
+            <input name="utr" required minlength="8" maxlength="64" value="{{ old('utr') }}" placeholder="e.g. 123456789012">
+        </label>
+        @error('utr')<p class="form-error">{{ $message }}</p>@enderror
+
+        <label class="check-row"><input type="checkbox" name="show_mobile_public" value="1" @checked(old('show_mobile_public'))> <span class="lang-hi">मोबाइल नंबर सार्वजनिक सूची में दिखाएँ</span><span class="lang-en">Show mobile on public donor list</span></label>
+        <label class="check-row"><input type="checkbox" name="show_photo_public" value="1" @checked(old('show_photo_public'))> <span class="lang-hi">फोटो सार्वजनिक सूची में दिखाएँ</span><span class="lang-en">Show photo on public donor list</span></label>
+
+        <button class="btn btn-green btn-block" type="submit">
+            <span class="lang-hi">UTR जमा करें — अप्रूवल के लिए</span>
+            <span class="lang-en">Submit UTR for approval</span>
+        </button>
+        <a class="btn btn-line btn-block" href="{{ url('/my-receipts') }}"><span class="lang-hi">मेरी रसीदें देखें</span><span class="lang-en">View my receipts</span></a>
+    </form>
 @endsection

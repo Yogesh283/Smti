@@ -10,23 +10,24 @@ use Illuminate\Support\Facades\Log;
 
 class WhatsAppReceiptService
 {
-    public function sendPaymentReceipt(User $user, Payment $payment): array
+    public function sendPaymentReceipt(?User $user, Payment $payment): array
     {
+        $name = $payment->displayName();
+        $mobileRaw = $payment->displayMobile() ?: $user?->mobile;
         $project = $payment->project;
         $words = AmountInWords::hindi((int) $payment->amount);
         $link = url('/receipt/'.$payment->id);
 
-        $text = "नमस्कार {$user->name},\n"
+        $text = "नमस्कार {$name},\n"
             ."श्रीराम फुलमाली समाज कल्याण समिति\n"
             ."रसीद क्र.: {$payment->receipt_no}\n"
             .'राशि: ₹'.$payment->amount." ({$words})\n"
-            ."प्रोजेक्ट/उद्देश्य: {$project}\n"
+            ."प्रोजेक्ट: {$project}\n"
             .'तरीका: '.$payment->method."\n"
-            ."स्थिति: प्राप्त (लोकल/टेस्ट लेजर)\n"
-            ."रसीद देखें: {$link}\n"
-            .'धन्यवाद।';
+            ."रसीद देखें / डाउनलोड: {$link}\n"
+            .'दान के लिए हार्दिक धन्यवाद।';
 
-        return $this->dispatch($user, $text, function (string $status, ?string $error = null) use ($payment) {
+        return $this->dispatchToMobile((string) $mobileRaw, $text, function (string $status, ?string $error = null) use ($payment) {
             $payment->whatsapp_status = $status;
             $payment->whatsapp_error = $error;
             $payment->whatsapp_sent_at = $status === 'sent' ? now() : null;
@@ -42,12 +43,9 @@ class WhatsAppReceiptService
             ."आपका सदस्य पहचान पत्र तैयार है।\n"
             ."सदस्य कोड: {$memberCode}\n"
             ."कार्ड देखें / डाउनलोड: {$link}\n"
-            ."यह लिंक कभी भी खोलकर कार्ड डाउनलोड कर सकते हो।\n"
             .'धन्यवाद।';
 
-        return $this->dispatch($user, $text, function () {
-            // no payment/offer row to persist
-        });
+        return $this->dispatchToMobile((string) $user->mobile, $text, function () {});
     }
 
     public function sendItemOfferReceipt(User $user, ItemOffer $offer): array
@@ -63,7 +61,7 @@ class WhatsAppReceiptService
             .'पेज: '.url('/item-offer')."\n"
             .'धन्यवाद। ट्रस्ट बाद में संपर्क करेगा।';
 
-        return $this->dispatch($user, $text, function (string $status, ?string $error = null) use ($offer) {
+        return $this->dispatchToMobile((string) $user->mobile, $text, function (string $status, ?string $error = null) use ($offer) {
             $offer->whatsapp_status = $status;
             $offer->whatsapp_error = $error;
             $offer->whatsapp_sent_at = $status === 'sent' ? now() : null;
@@ -71,11 +69,17 @@ class WhatsAppReceiptService
         });
     }
 
-    private function dispatch(User $user, string $text, callable $persist): array
+    private function dispatchToMobile(string $mobileRaw, string $text, callable $persist): array
     {
-        $mobile = preg_replace('/\D+/', '', (string) $user->mobile);
+        $mobile = preg_replace('/\D+/', '', $mobileRaw);
         if (strlen($mobile) === 10) {
             $mobile = '91'.$mobile;
+        }
+
+        if (strlen($mobile) < 10) {
+            $persist('failed', 'Missing mobile');
+
+            return ['status' => 'failed', 'wa_me' => null, 'message' => 'no_mobile'];
         }
 
         $waMe = 'https://wa.me/'.$mobile.'?text='.rawurlencode($text);
