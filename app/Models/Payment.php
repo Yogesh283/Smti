@@ -113,14 +113,32 @@ class Payment extends Model
             return null;
         }
 
-        $path = str_replace('\\', '/', (string) $this->donor_photo_path);
-        if (str_starts_with($path, 'http')) {
-            return $path;
-        }
-        if (str_starts_with($path, 'storage/')) {
-            return asset($path);
+        // Hostinger often blocks /storage symlink (403). Serve via app route instead.
+        return url('/donor-photo/'.$this->id);
+    }
+
+    public function donorPhotoAbsolutePath(): ?string
+    {
+        if (! filled($this->donor_photo_path)) {
+            return null;
         }
 
-        return asset('storage/'.$path);
+        $rel = ltrim(str_replace('\\', '/', (string) $this->donor_photo_path), '/');
+        if (str_starts_with($rel, 'storage/')) {
+            $rel = substr($rel, strlen('storage/'));
+        }
+
+        $path = storage_path('app/public/'.$rel);
+        if (is_file($path)) {
+            return $path;
+        }
+
+        // Fallback if file was copied into public/storage
+        $public = public_path('storage/'.$rel);
+        if (is_file($public)) {
+            return $public;
+        }
+
+        return null;
     }
 }

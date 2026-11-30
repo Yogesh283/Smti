@@ -24,6 +24,7 @@ Route::get('/projects/{slug}', [ProjectPageController::class, 'show'])->where('s
 Route::view('/activities', 'website.activities');
 Route::get('/transparency', [TransparencyController::class, 'index']);
 Route::get('/donors', [TransparencyController::class, 'index']);
+Route::get('/donor-photo/{payment}', [PaymentController::class, 'donorPhoto']);
 Route::get('/news', [NewsController::class, 'index']);
 Route::view('/contact', 'website.contact');
 Route::view('/info', 'website.info');

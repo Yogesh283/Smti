@@ -82,6 +82,10 @@
                             <span class="lang-hi">{{ $slide['cta_text'] }}</span>
                             <span class="lang-en">{{ $slide['cta_text_en'] }}</span>
                         </a>
+                        <a class="landing-btn landing-btn-ghost" href="{{ url('/donors') }}">
+                            <span class="lang-hi">दानकर्ता सूची</span>
+                            <span class="lang-en">Donor list</span>
+                        </a>
                         <a class="landing-btn landing-btn-ghost" href="{{ url('/#services') }}">
                             <span class="lang-hi">सेवाएँ देखें</span>
                             <span class="lang-en">See services</span>

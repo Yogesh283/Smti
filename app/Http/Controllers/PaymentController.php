@@ -166,6 +166,18 @@ class PaymentController extends Controller
         ]);
     }
 
+    public function donorPhoto(Payment $payment)
+    {
+        abort_unless($payment->isPaid() || auth()->user()?->is_admin, 404);
+
+        $path = $payment->donorPhotoAbsolutePath();
+        abort_unless($path, 404);
+
+        return response()->file($path, [
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
     public function myReceiptsForm()
     {
         return view('website.my-receipts');
