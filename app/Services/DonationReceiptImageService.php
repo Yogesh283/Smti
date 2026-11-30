@@ -24,55 +24,47 @@ class DonationReceiptImageService
             throw new \RuntimeException('Cannot load receipt template.');
         }
 
-        $font = $this->fontPath(false);
-        $fontBold = $this->fontPath(true);
-        $ink = imagecolorallocate($im, 40, 18, 12);
-        $inkSoft = imagecolorallocate($im, 70, 35, 18);
+        // Solid black so filled values read clearly on cream paper
+        $black = imagecolorallocate($im, 0, 0, 0);
 
-        $name = trim((string) ($payment->donor_name ?: $payment->user?->name ?: 'दाता'));
-        $mobile = trim((string) ($payment->donor_mobile ?: $payment->user?->mobile ?: ''));
-        $address = trim((string) ($payment->donor_address ?: ($payment->user?->memberProfile?->address ?? '')));
+        $name = $this->cleanText((string) ($payment->donor_name ?: $payment->user?->name ?: 'दाता'));
+        $mobile = preg_replace('/\D+/', '', (string) ($payment->donor_mobile ?: $payment->user?->mobile ?: '')) ?: '';
+        $address = $this->cleanText((string) ($payment->donor_address ?: ($payment->user?->memberProfile?->address ?? '')));
         $purpose = $this->purposeLabel((string) $payment->project);
         $words = filled($payment->amount_in_words)
             ? $payment->amount_in_words
             : AmountInWords::hindi((int) $payment->amount);
+        $words = $this->cleanText($words);
         $receiptNo = (string) $payment->receipt_no;
         $amount = (string) ((int) $payment->amount);
         $date = optional($payment->donated_on ?: $payment->paid_at)->timezone('Asia/Kolkata')?->format('d/m/Y')
             ?: now('Asia/Kolkata')->format('d/m/Y');
 
         $wordsLine = $words.(str_contains($words, 'रुपये') ? ' मात्र' : ' रुपये मात्र');
-        $thanksExtra = trim(($mobile !== '' ? 'मो.: '.$mobile : '').($address !== '' ? ' · '.$address : ''));
+        // Phone icon already on template — digits only (Latin font, no tofu)
+        $thanks = $mobile !== '' ? $mobile : $purpose;
+        if ($mobile !== '' && $address !== '') {
+            $thanks = $mobile.' '.mb_substr($address, 0, 36);
+        }
 
-        // Cream form fields on donation-receipt-format.jpg (981×1024)
-        // दिनांक (top-right of cream box)
-        $this->fitText($im, $fontBold, 15, 700, 538, 200, $date, $ink);
+        // Baselines sit on dotted lines of donation-receipt-format.jpg (981×1024)
+        $this->fitText($im, $this->fontFor($date, true), 16, 728, 574, 175, $date, $black);
+        $this->fitText($im, $this->fontFor($name, true), 16, 335, 616, 540, $name, $black);
+        $this->fitText($im, $this->fontFor('स्वयं', false), 15, 165, 656, 270, 'स्वयं', $black);
+        $this->fitText($im, $this->fontFor($wordsLine, false), 14, 420, 698, 460, $wordsLine, $black);
+        $this->fitText($im, $this->fontFor($thanks, false), 14, 155, 738, 640, $thanks, $black);
+        $this->fitText($im, $this->fontFor($receiptNo, true), 20, 208, 796, 130, $receiptNo, $black);
+        $this->fitText($im, $this->fontFor($amount, true), 22, 785, 796, 140, $amount, $black);
 
-        // मान्यवर श्री : ________
-        $this->fitText($im, $font, 16, 265, 582, 620, $name, $ink);
-
-        // ________ द्वारा मंदिर निर्माण हेतु  (blank before "द्वारा" = दाता / स्वयं)
-        $this->fitText($im, $font, 14, 118, 628, 300, $name, $inkSoft);
-
-        // सहयोग राशि शब्दों में : ________
-        $this->fitText($im, $font, 13, 395, 672, 490, $wordsLine, $ink);
-
-        // ________ सधन्यवाद प्राप्त हुई ।  (मोबाइल / पता / प्रोजेक्ट)
-        $thanksLine = trim(($purpose !== '' ? $purpose.' · ' : '').$thanksExtra);
-        $this->fitText($im, $font, 12, 118, 716, 700, $thanksLine !== '' ? $thanksLine : 'सहयोग', $inkSoft);
-
-        // क्र. box (bottom-left white field)
-        $this->fitText($im, $fontBold, 18, 145, 775, 160, $receiptNo, $ink);
-
-        // रू. box (bottom-right white field)
-        $this->fitText($im, $fontBold, 20, 730, 775, 170, $amount, $ink);
+        // JPEG softens ink — crush near-black anti-alias pixels in the form area to pure black
+        $this->crushInk($im, 70, 530, 920, 820);
 
         $dir = 'receipts/'.$payment->id;
         Storage::disk('local')->makeDirectory($dir);
         $rel = $dir.'/receipt-'.$payment->receipt_no.'.jpg';
         $abs = Storage::disk('local')->path($rel);
 
-        imagejpeg($im, $abs, 92);
+        imagejpeg($im, $abs, 100);
         imagedestroy($im);
 
         $payment->forceFill([
@@ -98,7 +90,6 @@ class DonationReceiptImageService
 
     public function ensure(Payment $payment): string
     {
-        // Always redraw from current temple receipt template
         return $this->generate($payment);
     }
 
@@ -113,18 +104,46 @@ class DonationReceiptImageService
             'mahila' => 'महिला स्वावलंबन',
             'gaushala' => 'गौ सेवा',
             'vriddh' => 'वरिष्ठ सेवा',
-            'yuva' => 'समाज सेवा',
-            'membership' => 'सहयोग',
-            default => $project !== '' ? 'मंदिर निर्माण' : 'मंदिर निर्माण',
+            'yuva', 'membership' => 'सहयोग',
+            default => 'मंदिर निर्माण',
         };
     }
 
-    private function fontPath(bool $bold): string
+    private function cleanText(string $text): string
     {
-        $name = $bold ? 'NotoSansDevanagari-Bold.ttf' : 'NotoSansDevanagari-Regular.ttf';
+        $text = str_replace(["\u{00A0}", '·', '•', '–', '—', "\u{FEFF}"], [' ', '-', '-', '-', '-', ''], $text);
+        $text = trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
+
+        return $text;
+    }
+
+    private function hasDevanagari(string $text): bool
+    {
+        return (bool) preg_match('/\p{Devanagari}/u', $text);
+    }
+
+    private function fontFor(string $text, bool $bold): string
+    {
+        if ($this->hasDevanagari($text)) {
+            $name = $bold ? 'NotoSansDevanagari-Bold.ttf' : 'NotoSansDevanagari-Regular.ttf';
+        } else {
+            $name = $bold ? 'NotoSans-Bold.ttf' : 'NotoSans-Regular.ttf';
+        }
+
         $path = storage_path('fonts/'.$name);
         if (! is_file($path)) {
-            throw new \RuntimeException('Hindi font missing: '.$name);
+            // Fallback chain
+            foreach ([
+                'NotoSansDevanagari-Regular.ttf',
+                'NotoSans-Regular.ttf',
+                'NotoSansDevanagari-Bold.ttf',
+            ] as $fallback) {
+                $try = storage_path('fonts/'.$fallback);
+                if (is_file($try)) {
+                    return $try;
+                }
+            }
+            throw new \RuntimeException('Font missing: '.$name);
         }
 
         return $path;
@@ -138,7 +157,7 @@ class DonationReceiptImageService
         }
 
         $use = $size;
-        while ($use >= 8) {
+        while ($use >= 9) {
             $box = imagettfbbox($use, 0, $font, $text);
             $w = abs($box[2] - $box[0]);
             if ($w <= $maxWidth) {
@@ -147,15 +166,35 @@ class DonationReceiptImageService
             $use -= 0.5;
         }
 
-        while ($use >= 8) {
+        while ($use >= 9) {
             $box = imagettfbbox($use, 0, $font, $text);
             $w = abs($box[2] - $box[0]);
             if ($w <= $maxWidth) {
                 break;
             }
-            $text = mb_substr($text, 0, max(1, mb_strlen($text) - 2)).'…';
+            $text = mb_substr($text, 0, max(1, mb_strlen($text) - 2)).'...';
         }
 
+        // Double-stroke so ink stays solid black after JPEG
         imagettftext($im, $use, 0, $x, $y, $color, $font, $text);
+        imagettftext($im, $use, 0, $x + 1, $y, $color, $font, $text);
+    }
+
+    /** Force dark gray anti-aliased text pixels to pure black in a region. */
+    private function crushInk($im, int $x1, int $y1, int $x2, int $y2): void
+    {
+        $black = imagecolorallocate($im, 0, 0, 0);
+        for ($y = $y1; $y < $y2; $y++) {
+            for ($x = $x1; $x < $x2; $x++) {
+                $c = imagecolorat($im, $x, $y);
+                $r = ($c >> 16) & 0xFF;
+                $g = ($c >> 8) & 0xFF;
+                $b = $c & 0xFF;
+                // Only near-neutral dark pixels (skip maroon / gold art)
+                if ($r < 85 && $g < 85 && $b < 95 && abs($r - $g) < 18 && abs($g - $b) < 22) {
+                    imagesetpixel($im, $x, $y, $black);
+                }
+            }
+        }
     }
 }
