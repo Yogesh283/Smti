@@ -27,8 +27,20 @@ class DonationReceiptImageService
         // Solid black — filled values must read clearly on cream paper
         $black = imagecolorallocate($im, 0, 0, 0);
 
-        $name = $this->cleanText((string) ($payment->donor_name ?: $payment->user?->name ?: 'दाता'));
-        $mobile = preg_replace('/\D+/', '', (string) ($payment->donor_mobile ?: $payment->user?->mobile ?: '')) ?: '';
+        // Real user/donor name only — never print placeholder दाता / दानदाता on the slip
+        $name = $this->cleanText((string) ($payment->donor_name ?: $payment->user?->name ?: ''));
+        if (in_array($name, ['दाता', 'दानदाता', 'Donor', 'donor', 'N/A', '-'], true)) {
+            $name = $this->cleanText((string) ($payment->user?->name ?: ''));
+            if (in_array($name, ['दाता', 'दानदाता', 'Donor', 'donor', 'N/A', '-'], true)) {
+                $name = '';
+            }
+        }
+        if ($name !== '' && ! filled($payment->donor_name)) {
+            // Backfill so later regenerations / admin list keep the name
+            $payment->forceFill(['donor_name' => $name])->save();
+        }
+
+        $mobile = preg_replace('/\D+/', '', (string) ($payment->displayMobile() ?: '')) ?: '';
         $address = $this->cleanText((string) ($payment->donor_address ?: ($payment->user?->memberProfile?->address ?? '')));
         $purpose = $this->purposeLabel((string) $payment->project);
         $words = filled($payment->amount_in_words)
@@ -56,17 +68,19 @@ class DonationReceiptImageService
         // दिनांक
         $this->fitText($im, $this->fontFor($date, true), 17, 712, 574, 170, $date, $black);
 
-        // मान्यवर श्री — blank after label; size 22 bold = highlight (watch descenders g/y)
-        $this->fitText($im, $this->fontFor($name, true), 22, 328, 612, 535, $name, $black, true);
+        // मान्यवर श्री — user/donor name (bold highlight); skip if name missing
+        if ($name !== '') {
+            $this->fitText($im, $this->fontFor($name, true), 24, 328, 612, 535, $name, $black, true);
+        }
 
         // ______ द्वारा मंदिर निर्माण हेतु (clear of temple icon)
         $this->fitText($im, $this->fontFor('स्वयं', true), 17, 200, 646, 240, 'स्वयं', $black, true);
 
         // सहयोग राशि शब्दों में
-        $this->fitText($im, $this->fontFor($wordsLine, true), 15, 418, 690, 460, $wordsLine, $black);
+        $this->fitText($im, $this->fontFor($wordsLine, true), 15, 418, 690, 460, $wordsLine, $black, true);
 
         // ______ सधन्यवाद प्राप्त हुई (clear of check icon)
-        $this->fitText($im, $this->fontFor($thanks, true), 15, 188, 734, 600, $thanks, $black);
+        $this->fitText($im, $this->fontFor($thanks, true), 15, 188, 734, 600, $thanks, $black, true);
 
         // क्र. / रू. white boxes
         $this->centerText($im, $this->fontFor($receiptNo, true), 22, 183, 357, 792, $receiptNo, $black);
@@ -218,14 +232,17 @@ class DonationReceiptImageService
         $this->strokeText($im, $use, $x, $baseline, $color, $font, $text, true);
     }
 
-    /** Multi-stroke so ink stays solid black (and name looks highlighted). */
+    /** Multi-stroke so ink stays solid black / extra-bold when highlighted. */
     private function strokeText($im, float $size, int $x, int $y, int $color, string $font, string $text, bool $heavy = false): void
     {
+        // Always double-stroke for readable black on cream JPEG
         imagettftext($im, $size, 0, $x, $y, $color, $font, $text);
         imagettftext($im, $size, 0, $x + 1, $y, $color, $font, $text);
+        imagettftext($im, $size, 0, $x, $y + 1, $color, $font, $text);
         if ($heavy) {
-            imagettftext($im, $size, 0, $x, $y + 1, $color, $font, $text);
             imagettftext($im, $size, 0, $x + 1, $y + 1, $color, $font, $text);
+            imagettftext($im, $size, 0, $x + 2, $y, $color, $font, $text);
+            imagettftext($im, $size, 0, $x + 2, $y + 1, $color, $font, $text);
         }
     }
 

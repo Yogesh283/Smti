@@ -78,7 +78,20 @@ class Payment extends Model
 
     public function displayName(): string
     {
-        return $this->donor_name ?: ($this->user?->name ?: 'दानदाता');
+        foreach ([$this->donor_name, $this->user?->name] as $candidate) {
+            $name = trim(preg_replace('/\s+/u', ' ', (string) $candidate) ?? '');
+            if ($name === '') {
+                continue;
+            }
+            // Ignore placeholder labels — never treat these as a real donor name
+            if (in_array($name, ['दाता', 'दानदाता', 'Donor', 'donor', 'N/A', '-'], true)) {
+                continue;
+            }
+
+            return $name;
+        }
+
+        return 'दानदाता';
     }
 
     public function displayMobile(): ?string
