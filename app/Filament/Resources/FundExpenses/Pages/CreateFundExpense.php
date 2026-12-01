@@ -10,6 +10,11 @@ class CreateFundExpense extends CreateRecord
 {
     protected static string $resource = FundExpenseResource::class;
 
+    public function getTitle(): string
+    {
+        return 'नया खर्च लिखें';
+    }
+
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['serial_no'] = $data['serial_no'] ?? FundExpense::nextSerial();

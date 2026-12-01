@@ -23,11 +23,11 @@ class FundExpenseResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Reports';
 
-    protected static ?string $navigationLabel = 'Expense register';
+    protected static ?string $navigationLabel = 'खर्च रजिस्टर';
 
-    protected static ?string $modelLabel = 'Expense';
+    protected static ?string $modelLabel = 'खर्च';
 
-    protected static ?string $pluralModelLabel = 'Expenses';
+    protected static ?string $pluralModelLabel = 'खर्च सूची';
 
     protected static ?int $navigationSort = 2;
 

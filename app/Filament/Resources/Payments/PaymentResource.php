@@ -25,11 +25,11 @@ class PaymentResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Reports';
 
-    protected static ?string $navigationLabel = 'Donation register';
+    protected static ?string $navigationLabel = 'कैश / दान रसीद';
 
-    protected static ?string $modelLabel = 'Donation / Receipt';
+    protected static ?string $modelLabel = 'दान रसीद';
 
-    protected static ?string $pluralModelLabel = 'Donations / Receipts';
+    protected static ?string $pluralModelLabel = 'दान रसीदें';
 
     protected static ?int $navigationSort = 1;
 

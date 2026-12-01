@@ -19,9 +19,9 @@ class ListFundExpenses extends ListRecords
 
         return [
             CreateAction::make()
-                ->label('Add expense')
+                ->label('नया खर्च लिखें')
                 ->extraAttributes([
-                    'title' => 'Income ₹ '.number_format($income).' · Spent ₹ '.number_format($spent).' · Balance ₹ '.number_format($income - $spent),
+                    'title' => 'आय ₹ '.number_format($income).' · खर्च ₹ '.number_format($spent).' · शेष ₹ '.number_format($income - $spent),
                 ]),
         ];
     }
@@ -31,6 +31,6 @@ class ListFundExpenses extends ListRecords
         $income = (int) Payment::query()->where('status', 'paid')->sum('amount');
         $spent = (int) FundExpense::query()->sum('amount');
 
-        return 'Expense register · आय ₹'.number_format($income).' · खर्च ₹'.number_format($spent).' · शेष ₹'.number_format($income - $spent);
+        return 'खर्च रजिस्टर · कुल आय ₹'.number_format($income).' · कुल खर्च ₹'.number_format($spent).' · शेष ₹'.number_format($income - $spent);
     }
 }
