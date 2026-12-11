@@ -42,12 +42,16 @@
         @error('donor_mobile')<p class="form-error">{{ $message }}</p>@enderror
 
         <label class="field"><span class="lang-hi">पूरा पता</span><span class="lang-en">Full address</span>
-            <textarea name="donor_address" rows="3" required maxlength="500">{{ old('donor_address') }}</textarea>
+            <textarea name="donor_address" rows="3" maxlength="250">{{ old('donor_address') }}</textarea>
         </label>
         @error('donor_address')<p class="form-error">{{ $message }}</p>@enderror
 
-        <label class="field"><span class="lang-hi">दानदाता फोटो (अनिवार्य)</span><span class="lang-en">Donor photo (required)</span>
-            <input type="file" name="donor_photo" accept="image/*" required>
+        @if ($errors->any())
+            <p class="form-error">{{ $errors->first() }}</p>
+        @endif
+
+        <label class="field"><span class="lang-hi">दानदाता फोटो (वैकल्पिक)</span><span class="lang-en">Donor photo (optional)</span>
+            <input type="file" name="donor_photo" accept="image/*">
         </label>
         @error('donor_photo')<p class="form-error">{{ $message }}</p>@enderror
 
@@ -57,7 +61,7 @@
         @error('amount')<p class="form-error">{{ $message }}</p>@enderror
 
         <label class="field"><span class="lang-hi">UTR / Transaction ID</span><span class="lang-en">UTR / Transaction ID</span>
-            <input name="utr" required minlength="8" maxlength="64" value="{{ old('utr') }}" placeholder="e.g. 123456789012">
+            <input name="utr" required minlength="6" maxlength="64" value="{{ old('utr') }}" placeholder="उदा. 123456789012">
         </label>
         @error('utr')<p class="form-error">{{ $message }}</p>@enderror
 

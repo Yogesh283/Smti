@@ -25,35 +25,41 @@ class PaymentsTable
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('receipt_no')
-                    ->label('Receipt')
+                    ->label('रसीद')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('donor_name')
+                    ->label('नाम')
+                    ->searchable()
+                    ->sortable(),
+                TextColumn::make('donor_mobile')
+                    ->label('मोबाइल')
+                    ->searchable(),
+                TextColumn::make('amount')
+                    ->label('राशि')
+                    ->money('INR')
+                    ->sortable(),
+                TextColumn::make('donor_address')
+                    ->label('पता')
+                    ->wrap()
+                    ->limit(40)
+                    ->toggleable(),
                 TextColumn::make('utr')
                     ->label('UTR')
                     ->searchable()
                     ->copyable()
                     ->placeholder('—'),
-                TextColumn::make('donor_name')
-                    ->label('Donor')
-                    ->searchable()
-                    ->sortable(),
-                TextColumn::make('donor_mobile')
-                    ->label('Mobile')
-                    ->searchable()
-                    ->toggleable(),
                 TextColumn::make('source')
-                    ->badge()
-                    ->toggleable(),
+                    ->label('स्रोत')
+                    ->badge(),
                 TextColumn::make('project')
-                    ->toggleable()
+                    ->label('प्रोजेक्ट')
                     ->searchable(),
                 TextColumn::make('whatsapp_status')
                     ->label('WhatsApp')
                     ->toggleable(),
-                TextColumn::make('amount')
-                    ->money('INR')
-                    ->sortable(),
                 TextColumn::make('status')
+                    ->label('स्थिति')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
                         'paid' => 'success',
@@ -69,14 +75,15 @@ class PaymentsTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('status')
+                SelectFilter::make('pay_status')
+                    ->label('स्थिति')
+                    ->attribute('status')
                     ->options([
-                        'pending' => 'Pending (UTR match)',
+                        'pending' => 'Pending (अप्रूव बाकी)',
                         'paid' => 'Paid / Approved',
                         'rejected' => 'Rejected',
                         'failed' => 'Failed',
-                    ])
-                    ->default('pending'),
+                    ]),
                 SelectFilter::make('source')
                     ->options([
                         'online' => 'Online',

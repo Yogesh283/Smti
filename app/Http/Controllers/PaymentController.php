@@ -43,46 +43,70 @@ class PaymentController extends Controller
     {
         $runningSlugs = $catalog->runningForDonate()->pluck('slug')->all();
 
+        $request->merge([
+            'amount' => (int) preg_replace('/\D+/', '', (string) $request->input('amount')),
+            'utr' => strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $request->input('utr'))),
+            'donor_name' => trim((string) $request->input('donor_name')),
+            'donor_mobile' => preg_replace('/\D+/', '', (string) $request->input('donor_mobile')),
+            'donor_address' => mb_substr(trim((string) $request->input('donor_address')), 0, 250),
+            'method' => $request->input('method') ?: 'upi',
+        ]);
+
         $data = $request->validate([
-            'project' => ['required', Rule::in($runningSlugs)],
+            'project' => ['required', Rule::in($runningSlugs ?: ['__none__'])],
             'amount' => ['required', 'integer', 'min:1', 'max:500000'],
             'method' => ['required', Rule::in(self::METHODS)],
-            'utr' => ['required', 'string', 'min:8', 'max:64', 'regex:/^[A-Za-z0-9]+$/', 'unique:payments,utr'],
+            'utr' => ['required', 'string', 'min:6', 'max:64', 'unique:payments,utr'],
             'donor_name' => ['required', 'string', 'max:120'],
-            'donor_mobile' => ['required', 'string', 'max:15'],
-            'donor_address' => ['required', 'string', 'max:500'],
-            'donor_photo' => ['required', 'image', 'max:4096'],
+            'donor_mobile' => ['required', 'string', 'min:10', 'max:15'],
+            'donor_address' => ['nullable', 'string', 'max:250'],
+            'donor_photo' => ['nullable', 'image', 'max:8192'],
             'show_mobile_public' => ['nullable', 'boolean'],
             'show_photo_public' => ['nullable', 'boolean'],
         ]);
 
-        $data['utr'] = strtoupper(trim($data['utr']));
-        $photoPath = $request->file('donor_photo')->store('donors', 'public');
+        $photoPath = null;
+        if ($request->hasFile('donor_photo')) {
+            try {
+                $photoPath = $request->file('donor_photo')->store('donors', 'public');
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
-        $payment = DB::transaction(function () use ($request, $data, $photoPath) {
-            return Payment::create([
-                'user_id' => $request->user()?->id,
-                'donor_name' => $data['donor_name'],
-                'donor_mobile' => preg_replace('/\D+/', '', $data['donor_mobile']),
-                'donor_address' => $data['donor_address'],
-                'donor_photo_path' => $photoPath,
-                'show_mobile_public' => (bool) ($data['show_mobile_public'] ?? false),
-                'show_photo_public' => true,
-                'show_on_donor_list' => true,
-                'type' => 'donation',
-                'source' => 'online',
-                'project' => $data['project'],
-                'amount' => $data['amount'],
-                'method' => $data['method'],
-                'utr' => $data['utr'],
-                'status' => 'pending',
-                'receipt_no' => $this->tempReceiptNo(),
-                'gateway' => 'upi_qr',
-                'gateway_order_id' => 'ORD'.now()->format('ymdHis').random_int(100, 999),
-                'note' => 'Awaiting admin UTR match and approval.',
-                'paid_at' => null,
+        try {
+            $payment = DB::transaction(function () use ($request, $data, $photoPath) {
+                return Payment::create([
+                    'user_id' => $request->user()?->id,
+                    'donor_name' => $data['donor_name'],
+                    'donor_mobile' => $data['donor_mobile'],
+                    'donor_address' => $data['donor_address'] ?? null,
+                    'donor_photo_path' => $photoPath,
+                    'show_mobile_public' => (bool) ($data['show_mobile_public'] ?? false),
+                    'show_photo_public' => (bool) ($photoPath && ($data['show_photo_public'] ?? true)),
+                    'show_on_donor_list' => true,
+                    'type' => 'donation',
+                    'source' => 'online',
+                    'project' => $data['project'],
+                    'amount' => $data['amount'],
+                    'method' => $data['method'],
+                    'utr' => $data['utr'],
+                    'status' => 'pending',
+                    'receipt_no' => $this->tempReceiptNo(),
+                    'gateway' => 'upi_qr',
+                    'gateway_order_id' => 'ORD'.now()->format('ymdHis').random_int(100, 999),
+                    'note' => 'Awaiting admin UTR match and approval.',
+                    'donated_on' => now()->toDateString(),
+                    'paid_at' => null,
+                ]);
+            });
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withInput()->withErrors([
+                'utr' => 'दान सेव नहीं हो सका। UTR दोबारा चेक करें या थोड़ी देर बाद कोशिश करें।',
             ]);
-        });
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
