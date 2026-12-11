@@ -49,12 +49,14 @@ class PaymentController extends Controller
             'donor_name' => trim((string) $request->input('donor_name')),
             'donor_mobile' => preg_replace('/\D+/', '', (string) $request->input('donor_mobile')),
             'donor_address' => mb_substr(trim((string) $request->input('donor_address')), 0, 250),
+            'donated_items' => mb_substr(trim((string) $request->input('donated_items')), 0, 255),
             'method' => $request->input('method') ?: 'upi',
         ]);
 
         $data = $request->validate([
             'project' => ['required', Rule::in($runningSlugs ?: ['__none__'])],
-            'amount' => ['required', 'integer', 'min:1', 'max:500000'],
+            'amount' => ['nullable', 'integer', 'min:0', 'max:500000'],
+            'donated_items' => ['nullable', 'string', 'max:255'],
             'method' => ['required', Rule::in(self::METHODS)],
             'utr' => ['required', 'string', 'min:6', 'max:64', 'unique:payments,utr'],
             'donor_name' => ['required', 'string', 'max:120'],
@@ -64,6 +66,13 @@ class PaymentController extends Controller
             'show_mobile_public' => ['nullable', 'boolean'],
             'show_photo_public' => ['nullable', 'boolean'],
         ]);
+
+        if ((int) ($data['amount'] ?? 0) < 1 && blank($data['donated_items'] ?? null)) {
+            return back()->withInput()->withErrors([
+                'amount' => 'राशि या दान की वस्तु (सीमेंट, ईंट आदि) में से कम से कम एक भरें।',
+            ]);
+        }
+        $data['amount'] = (int) ($data['amount'] ?? 0);
 
         $photoPath = null;
         if ($request->hasFile('donor_photo')) {
@@ -89,6 +98,7 @@ class PaymentController extends Controller
                     'source' => 'online',
                     'project' => $data['project'],
                     'amount' => $data['amount'],
+                    'donated_items' => filled($data['donated_items'] ?? null) ? $data['donated_items'] : null,
                     'method' => $data['method'],
                     'utr' => $data['utr'],
                     'status' => 'pending',

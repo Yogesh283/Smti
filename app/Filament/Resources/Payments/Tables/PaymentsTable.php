@@ -39,6 +39,11 @@ class PaymentsTable
                     ->label('राशि')
                     ->money('INR')
                     ->sortable(),
+                TextColumn::make('donated_items')
+                    ->label('दान की वस्तु')
+                    ->placeholder('—')
+                    ->searchable()
+                    ->wrap(),
                 TextColumn::make('donor_address')
                     ->label('पता')
                     ->wrap()

@@ -55,8 +55,18 @@
         </label>
         @error('donor_photo')<p class="form-error">{{ $message }}</p>@enderror
 
-        <label class="field"><span class="lang-hi">दान राशि (₹)</span><span class="lang-en">Amount (₹)</span>
-            <input name="amount" inputmode="numeric" required value="{{ old('amount', request('amount') ?: '501') }}">
+        <label class="field"><span class="lang-hi">दान राशि (₹) — सिर्फ वस्तु हो तो 0</span><span class="lang-en">Amount (₹) — 0 if only items</span>
+            <input name="amount" inputmode="numeric" value="{{ old('amount', request('amount') ?: '501') }}">
+        </label>
+        <label class="field"><span class="lang-hi">दान की वस्तु (सीमेंट, ईंट, या कुछ भी)</span><span class="lang-en">Donated items (cement, bricks, or anything)</span>
+            <input name="donated_items" maxlength="255" list="donate-item-hints" value="{{ old('donated_items') }}" placeholder="उदा.: सीमेंट 5 बोरी, ईंट 200">
+            <datalist id="donate-item-hints">
+                <option value="सीमेंट">
+                <option value="ईंट">
+                <option value="रेत">
+                <option value="सरिया">
+                <option value="सीमेंट और ईंट">
+            </datalist>
         </label>
         @error('amount')<p class="form-error">{{ $message }}</p>@enderror
 

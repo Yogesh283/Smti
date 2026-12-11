@@ -18,6 +18,7 @@ class Payment extends Model
         'source',
         'project',
         'amount',
+        'donated_items',
         'method',
         'utr',
         'status',

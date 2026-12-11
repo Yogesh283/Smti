@@ -36,9 +36,15 @@ class PaymentForm
                     TextInput::make('amount')
                         ->label('दान राशि (₹)')
                         ->numeric()
-                        ->required()
-                        ->minValue(1)
-                        ->placeholder('उदा.: 1100'),
+                        ->default(0)
+                        ->minValue(0)
+                        ->placeholder('उदा.: 1100 — सिर्फ वस्तु हो तो 0'),
+                    TextInput::make('donated_items')
+                        ->label('दान की वस्तु')
+                        ->placeholder('उदा.: सीमेंट 10 बोरी, ईंट 500')
+                        ->maxLength(255)
+                        ->helperText('नकद के अलावा जो भी दिया — सीमेंट, ईंट, या कुछ और। खाली छोड़ सकते हैं।')
+                        ->columnSpanFull(),
                     DatePicker::make('donated_on')
                         ->label('दान की तारीख')
                         ->required()
